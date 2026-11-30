@@ -61,7 +61,21 @@ Use `useAccessibleWorkspaces` (`src/hooks/useAccessibleWorkspaces.ts`) rather th
 
 Board data is **lazy-loaded in two stages**:
 
-1. `loadUserData()` — fetches all workspaces and board metadata (no columns/groups/items). Sets `isDataLoaded: false` on each board. The boards are read a page at a time with `fetchAllRows` (`src/lib/fetchAllRows.ts`). The API answers at most 1,000 rows whatever `limit` asks for, and an admin can read more boards than that (1,017 on 30-Nov-2026, counting the Trash). Before this, the boards ordered last were cut off: a board just imported (order 998/999) never appeared, and it was imported four times over. A query over a table that can grow past 1,000 rows goes through `fetchAllRows`, ordered by something unique last. The Admin system backup (`exportSystem`) now does too; until then it held at most 1,000 rows of each table, items included.
+1. `loadUserData()` — fetches all workspaces and board metadata (no columns/groups/items). Sets `isDataLoaded: false` on each board. The boards are read a page at a time with `fetchAllRows` (`src/lib/fetchAllRows.ts`). The API answers at most 1,000 rows whatever `limit` asks for, and an admin can read more boards than that (1,017 on 30-Nov-2026, counting the Trash). Before this, the boards ordered last were cut off: a board just imported (order 998/999) never appeared, and it was imported four times over. **Rule: any read that can return more than 1,000 rows goes through `fetchAllRows`, ordered by something unique last (`.order('id')`). `limit()` does not lift the cap.** Sizes on 30-Nov-2026:
+- **Items:** 51,571 in all, up to 2,706 on one board ("2) tech stack rollout") and 13,243 in one folder (Main workspace).
+- **Columns:** 3,614 in that folder.
+- **Boards:** 1,019.
+
+These now page; before, each was silently cut at 1,000:
+- `loadUserData`'s boards.
+- `loadBoardData`'s items and columns, and its linked-group refetch. Three boards showed only their first 1,000 items.
+- The workspace Dashboard's items, columns and groups.
+- Every table in the system backup (`exportSystem`), the board backup (`exportBoard`) and the Excel/CSV export.
+- The linked-group clone.
+- Admin › Boards' boards and their members. Its members query used to be an `.in()` of every board id, a URL too long to send.
+- Admin › Users, Admin › Trash, and a board's own trash list.
+
+`tests/fetch_all_rows_test.ts` checks the helper. A query that only wants the newest N (notifications `.limit(50)`, activity lists) is fine as it is.
 2. `loadBoardData(boardId)` — triggered when a board is selected; fetches columns, groups, items, and item dependencies. Sets `isDataLoaded: true`. Guarded by `loadingBoardIds` Set to prevent duplicate fetches.
 
 All mutations use **optimistic updates**: local state is updated immediately, then persisted to Supabase. On DB error, state is reverted and `loadUserData(true)` re-syncs.

@@ -5,6 +5,7 @@ import { useBoardStore } from '../../store/useBoardStore';
 import { Search, RefreshCw, MoreHorizontal, Trash2, Edit3, ArrowUp, ArrowDown, ArrowUpDown, Filter, ShieldCheck, UserPlus, Lock, FileSpreadsheet, Globe, Users, ArrowRightLeft, AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { CreateUserModal } from './CreateUserModal';
+import { fetchAllRows } from '../../lib/fetchAllRows';
 import { pageButtons, pageContaining, pageOf } from '../../lib/pagination';
 
 interface Profile {
@@ -153,10 +154,12 @@ export const UserTable = () => {
     const fetchProfiles = async () => {
         setIsLoading(true);
         try {
-            const { data, error } = await supabase
+            const { data, error } = await fetchAllRows((from, to) => supabase
                 .from('profiles')
                 .select('*')
-                .order('created_at', { ascending: false });
+                .order('created_at', { ascending: false })
+                .order('id')
+                .range(from, to));
 
             if (error) throw error;
             setProfiles(data || []);

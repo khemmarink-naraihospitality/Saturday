@@ -533,12 +533,14 @@ export const createBoardSlice: StateCreator<
             const hasLinkedGroups = board.groups.some(g => g.linkedGroupId);
             if (!hasLinkedGroups) return;
 
-            const { data: items } = await supabase
+            const { data: items } = await fetchAllRows((from, to) => supabase
                 .from('items')
                 .select('id, title, board_id, group_id, values, updates_count, last_update_at, files, order, is_hidden, notify_muted_user_ids, created_at, parent_id')
                 .eq('board_id', boardId)
                 .eq('is_archived', false)
-                .order('order');
+                .order('order')
+                .order('id')
+                .range(from, to));
 
             if (!items) return;
 
@@ -601,8 +603,9 @@ export const createBoardSlice: StateCreator<
                 { data: dependencies }
             ] = await Promise.all([
                 supabase.from('groups').select('id, title, color, order, board_id').eq('board_id', boardId).eq('is_archived', false).order('order'),
-                supabase.from('columns').select('id, title, type, width, order, options, board_id, aggregation, number_format, currency_code, number_align, scope, group_id, formula').eq('board_id', boardId).eq('is_archived', false).order('order'),
-                supabase.from('items').select('id, title, board_id, group_id, values, updates_count, last_update_at, files, order, is_hidden, notify_muted_user_ids, created_at, parent_id').eq('board_id', boardId).eq('is_archived', false).order('order'),
+                // Columns and items a page at a time: a board can hold more than the API's 1,000 rows (fetchAllRows).
+                fetchAllRows((from, to) => supabase.from('columns').select('id, title, type, width, order, options, board_id, aggregation, number_format, currency_code, number_align, scope, group_id, formula').eq('board_id', boardId).eq('is_archived', false).order('order').order('id').range(from, to)),
+                fetchAllRows((from, to) => supabase.from('items').select('id, title, board_id, group_id, values, updates_count, last_update_at, files, order, is_hidden, notify_muted_user_ids, created_at, parent_id').eq('board_id', boardId).eq('is_archived', false).order('order').order('id').range(from, to)),
                 supabase.from('group_links').select('id, board_a_id, group_a_id, board_b_id, group_b_id').or(`board_a_id.eq.${boardId},board_b_id.eq.${boardId}`),
                 supabase.from('item_dependencies').select('id, board_id, predecessor_item_id, successor_item_id, type, lag_days, created_by, created_at').eq('board_id', boardId)
             ]);

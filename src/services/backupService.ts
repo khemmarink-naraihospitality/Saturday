@@ -24,10 +24,13 @@ export const backupService = {
             // 2. Fetch Groups, Columns, Items
             // Groups are ordered by `order`. This used to ask for `position`, which
             // doesn't exist, so the query failed and backups went out with no groups.
-            const { data: groups, error: groupsError } = await supabase.from('groups').select('*').eq('board_id', boardId).order('order');
+            // A page at a time (fetchAllRows): a board can hold more than the API's 1,000 rows.
+            const { data: groups, error: groupsError } = await fetchAllRows((from, to) => supabase.from('groups').select('*').eq('board_id', boardId).order('order').order('id').range(from, to));
             if (groupsError) throw groupsError;
-            const { data: columns } = await supabase.from('columns').select('*').eq('board_id', boardId).order('order');
-            const { data: items } = await supabase.from('items').select('*').eq('board_id', boardId);
+            const { data: columns, error: columnsError } = await fetchAllRows((from, to) => supabase.from('columns').select('*').eq('board_id', boardId).order('order').order('id').range(from, to));
+            if (columnsError) throw columnsError;
+            const { data: items, error: itemsError } = await fetchAllRows((from, to) => supabase.from('items').select('*').eq('board_id', boardId).order('id').range(from, to));
+            if (itemsError) throw itemsError;
 
             // 3. Construct Backup Object
             const backupData = {
@@ -223,13 +226,14 @@ export const backupService = {
             const { data: board, error: boardError } = await supabase.from('boards').select('title, description').eq('id', boardId).single();
             if (boardError) throw new Error('Failed to fetch board: ' + boardError.message);
 
-            const { data: columns, error: colsError } = await supabase.from('columns').select('*').eq('board_id', boardId).eq('is_archived', false).order('order');
+            const { data: columns, error: colsError } = await fetchAllRows((from, to) => supabase.from('columns').select('*').eq('board_id', boardId).eq('is_archived', false).order('order').order('id').range(from, to));
             if (colsError) throw new Error('Failed to fetch columns: ' + colsError.message);
 
             // Fetch items ordered by their position so groups/sub-items stay in board order
             // What is on the board: nothing that waits in the Trash
-            const { data: items, error: itemsError } = await supabase.from('items').select('*').eq('board_id', boardId).eq('is_archived', false).order('order', { ascending: true }).order('created_at', { ascending: true });
+            const { data: items, error: itemsError } = await fetchAllRows((from, to) => supabase.from('items').select('*').eq('board_id', boardId).eq('is_archived', false).order('order', { ascending: true }).order('created_at', { ascending: true }).order('id').range(from, to));
             if (itemsError) throw new Error('Failed to fetch items: ' + itemsError.message);
+            if (!columns || !items) throw new Error('Failed to fetch the board');
 
             const { data: groups, error: groupsError } = await supabase.from('groups').select('id, title, order').eq('board_id', boardId).eq('is_archived', false).order('order');
             if (groupsError) throw new Error('Failed to fetch groups: ' + groupsError.message);

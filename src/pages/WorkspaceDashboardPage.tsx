@@ -27,6 +27,7 @@ import { useNewUi } from '../lib/brand';
 import { useTerms } from '../lib/terms';
 import { WorkspaceTimeline } from '../components/dashboard/WorkspaceTimeline';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { fetchAllRows } from '../lib/fetchAllRows';
 import { tintLabel } from '../lib/labelTint';
 
 const SvgCat = ({ size, color, pose = 'walk' }: { size: number, color: string, pose?: string }) => {
@@ -1141,16 +1142,17 @@ export const WorkspaceDashboardPage = () => {
             try {
                 // Batch fetch columns and items for all boards in the workspace
                 const [colsRes, itemsRes, groupsRes] = await Promise.all([
-                    supabase.from('columns').select('*').in('board_id', boardIds).eq('is_archived', false).order('order'),
+                    // A page at a time (fetchAllRows): a folder can hold far more than the API's 1,000 rows.
+                    fetchAllRows((from, to) => supabase.from('columns').select('*').in('board_id', boardIds).eq('is_archived', false).order('order').order('id').range(from, to)),
                     // title is what each cat's hover tooltip shows. It was missing from
                     // this list, so every cat said "Untitled Task".
                     // Deleted tasks sit in items with is_archived set until they're
                     // purged. The board view already leaves them out; without the
                     // same filter here every dashboard figure counted them too.
-                    supabase.from('items').select('id, title, board_id, group_id, values, is_hidden, parent_id, order').in('board_id', boardIds).eq('is_archived', false),
+                    fetchAllRows((from, to) => supabase.from('items').select('id, title, board_id, group_id, values, is_hidden, parent_id, order').in('board_id', boardIds).eq('is_archived', false).order('id').range(from, to)),
                     // For the board → group filter. Boards opened on the dashboard
                     // aren't loaded into the store, so their groups aren't there.
-                    supabase.from('groups').select('id, title, color, board_id, order').in('board_id', boardIds).eq('is_archived', false).order('order')
+                    fetchAllRows((from, to) => supabase.from('groups').select('id, title, color, board_id, order').in('board_id', boardIds).eq('is_archived', false).order('order').order('id').range(from, to))
                 ]);
 
                 // Sub-item-only columns hold nothing the dashboard counts (it counts

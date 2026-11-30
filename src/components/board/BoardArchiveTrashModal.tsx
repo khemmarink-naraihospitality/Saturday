@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Trash2, RotateCcw, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useBoardStore } from '../../store/useBoardStore';
+import { fetchAllRows } from '../../lib/fetchAllRows';
 import { useTerms } from '../../lib/terms';
 
 interface ArchivedGroup {
@@ -38,12 +39,14 @@ export const BoardArchiveTrashModal = ({ boardId, onClose }: BoardArchiveTrashMo
                 .eq('board_id', boardId)
                 .eq('is_archived', true)
                 .order('title'),
-            supabase
+            fetchAllRows((from, to) => supabase
                 .from('items')
                 .select('id, title, parent_id')
                 .eq('board_id', boardId)
                 .eq('is_archived', true)
                 .order('title')
+                .order('id')
+                .range(from, to))
         ]);
         setArchivedGroups(groups || []);
         setArchivedItems(items || []);

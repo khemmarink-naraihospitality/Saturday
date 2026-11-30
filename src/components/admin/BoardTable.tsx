@@ -5,6 +5,7 @@ import { Search, RefreshCw, ExternalLink, Users, Trash2 } from 'lucide-react';
 import { useUserStore } from '../../store/useUserStore';
 import { useBoardStore } from '../../store/useBoardStore';
 import { slugify, buildBoardSlug } from '../../lib/utils';
+import { fetchAllRows } from '../../lib/fetchAllRows';
 import { AdminBoardMembersModal } from './AdminBoardMembersModal';
 
 interface BoardMemberSummary {
@@ -62,7 +63,7 @@ export const BoardTable = () => {
             // deleted in the row instead, because shown-as-normal made "Access" look
             // broken — the deep link resolver deliberately refuses an archived board,
             // so the new tab just landed somewhere else with no explanation.
-            const { data, error: fetchError } = await supabase
+            const { data, error: fetchError } = await fetchAllRows((from, to) => supabase
                 .from('boards')
                 .select(`
                     id,
@@ -79,17 +80,24 @@ export const BoardTable = () => {
                         )
                     )
                 `)
-                .order('created_at', { ascending: false });
+                .order('created_at', { ascending: false })
+                .order('id')
+                .range(from, to));
 
             if (fetchError) throw fetchError;
 
             const boardIds = (data || []).map((board: any) => board.id);
             const membersByBoard: Record<string, BoardMemberSummary[]> = {};
             if (boardIds.length > 0) {
-                const { data: memberRows } = await supabase
+                // Every membership, a page at a time: an .in() of every board id (1,019) made a
+                // URL too long to send, and the answer would stop at 1,000 rows anyway.
+                const shown = new Set(boardIds);
+                const { data: allMembers } = await fetchAllRows((from, to) => supabase
                     .from('board_members')
                     .select('board_id, profiles(id, full_name, email, avatar_url)')
-                    .in('board_id', boardIds);
+                    .order('id')
+                    .range(from, to));
+                const memberRows = (allMembers || []).filter((row: any) => shown.has(row.board_id));
 
                 (memberRows || []).forEach((row: any) => {
                     const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;

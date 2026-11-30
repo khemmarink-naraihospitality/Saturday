@@ -5,6 +5,7 @@ import type { BoardState } from '../useBoardStore';
 import type { ColumnMapEntry, Item } from '../../types';
 
 import { reword, terms } from '../../lib/terms';
+import { fetchAllRows } from '../../lib/fetchAllRows';
 import { formulaFromRow, remapFormula } from '../../lib/formula';
 export interface GroupLinkSlice {
     linkGroupToOther: (
@@ -219,10 +220,12 @@ export const createGroupLinkSlice: StateCreator<
         }
 
         // 3. Fetch the source group's items directly from Supabase.
-        const { data: sourceItems, error: fetchError } = await supabase
+        const { data: sourceItems, error: fetchError } = await fetchAllRows((from, to) => supabase
             .from('items')
             .select('id, title, values, updates, is_hidden, order, parent_id')
-            .eq('group_id', sourceGroupId);
+            .eq('group_id', sourceGroupId)
+            .order('id')
+            .range(from, to));
 
         if (fetchError) {
             console.error('linkGroupToOther: failed to read source items', fetchError);

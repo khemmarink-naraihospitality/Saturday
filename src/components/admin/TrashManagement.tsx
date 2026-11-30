@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Search, RefreshCw, RotateCcw, Trello, Layers } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useUserStore } from '../../store/useUserStore';
+import { fetchAllRows } from '../../lib/fetchAllRows';
 import { useBoardStore } from '../../store/useBoardStore';
 
 interface ArchivedBoardRow {
@@ -31,16 +32,20 @@ export const TrashManagement = () => {
     const fetchTrash = async () => {
         setIsLoading(true);
         const [{ data: boardData }, { data: groupData }] = await Promise.all([
-            supabase
+            fetchAllRows((from, to) => supabase
                 .from('boards')
                 .select('id, title, workspace_id, workspaces(title)')
                 .eq('is_archived', true)
-                .order('title'),
-            supabase
+                .order('title')
+                .order('id')
+                .range(from, to)),
+            fetchAllRows((from, to) => supabase
                 .from('groups')
                 .select('id, title, board_id, boards(title, workspace_id, workspaces(title))')
                 .eq('is_archived', true)
                 .order('title')
+                .order('id')
+                .range(from, to))
         ]);
 
         setBoards((boardData || []).map((b: any) => ({

@@ -177,7 +177,7 @@ Boards with `is_private: true` are gated by a 6-digit PIN before any board data 
 - `ai-summary` — the AI Summary tab's Gemini section (see AI Summary tab above): writes a board's summary on Gemini's free tier and keeps it in `board_ai_summaries`; also AI Settings' Test connection (admins). JWT verification is on at the gateway; a CLI deploy keeps the function's existing setting, so it was set with the Management API (`PATCH /v1/projects/{ref}/functions/ai-summary` `{"verify_jwt": true}`).
 - `test-smtp` — sends a test email to verify SMTP settings from `EmailSettings` (admin).
 - `admin-create-user` — creates a user account server-side (service-role key, re-verifies caller's `system_role` against the target role's `ROLE_HIERARCHY`); called from `CreateUserModal` (admin).
-- `api` — the NHG WorkSpace API, read only, for other systems (see below). Verify JWT off (`--no-verify-jwt`): it checks its own keys.
+- `api` — the NHG WorkSpace API, read only, for other systems (see below). Verify JWT off (`--no-verify-jwt`): it checks its own keys. Deployed on 30-Nov-2026 with the user's approval (`verify_jwt: false` confirmed through the Management API). It was tested through work.nhgspace.com with a one-hour key, revoked afterwards: every endpoint, subtasks and comments, 401 / 404 / 400 / 405, the rate-limit headers, the request log, and 401 after the revoke.
 
 ### NHG WorkSpace API (Admin › API Keys)
 

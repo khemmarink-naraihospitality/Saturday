@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { BookOpen, Check, ChevronDown, ChevronRight, Copy, ExternalLink, KeyRound, Lock, Plus, RefreshCw, Search, Settings2, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { fetchAllRows } from '../../lib/fetchAllRows';
 import { ConfirmModal } from '../ui/ConfirmModal';
 
 /*
@@ -234,7 +235,7 @@ export const ApiKeys = () => {
         const [k, w, b] = await Promise.all([
             supabase.from('api_keys').select('id, name, key_prefix, workspace_ids, board_ids, created_by, created_at, expires_at, last_used_at, request_count, revoked_at, revoked_by, copyable').order('created_at', { ascending: false }),
             supabase.from('workspaces').select('id, title, parent_id, is_archived').limit(5000),
-            supabase.from('boards').select('id, title, workspace_id, is_private, is_archived').limit(10000),
+            fetchAllRows((from, to) => supabase.from('boards').select('id, title, workspace_id, is_private, is_archived').eq('is_archived', false).order('id').range(from, to)),
         ]);
         if (k.error || w.error || b.error) {
             setLoadError('Couldn’t load the API keys — check your connection and try again.');

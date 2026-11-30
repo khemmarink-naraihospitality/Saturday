@@ -12,6 +12,8 @@ import { splitSharedColumns } from '../../lib/columnScope';
 import { adoptAccountPalette } from '../../lib/uiTheme';
 import { offerUndo } from '../useUndoToast';
 import { terms } from '../../lib/terms';
+
+import { fetchAllRows } from '../../lib/fetchAllRows';
 import { formulaFromRow, remapFormula } from '../../lib/formula';
 
 export interface BoardSlice {
@@ -169,7 +171,8 @@ export const createBoardSlice: StateCreator<
             // instead of awaiting one round-trip at a time.
             let [workspacesRes, { data: boards }, { data: sharedBoardsData }, { data: sharedWorkspacesData }, { data: userFavoritesData }, { data: existingProfile }, { data: trashedFolderIds }]: [any, any, any, any, any, any, any] = await Promise.all([
                 supabase.from('workspaces').select('id, title, order, owner_id, parent_id').order('order'),
-                supabase.from('boards').select('*, is_archived, is_favorite').order('order'),
+                // Every board, a page at a time (fetchAllRows: an admin reads over 1,000).
+                fetchAllRows((from, to) => supabase.from('boards').select('*, is_archived, is_favorite').order('order').order('id').range(from, to)),
                 supabase.from('board_members').select('board_id, role, last_viewed_at, settings').eq('user_id', user.id),
                 supabase.from('workspace_members').select('workspace_id, role').eq('user_id', user.id),
                 supabase.from('user_favorites').select('board_id').eq('user_id', user.id),

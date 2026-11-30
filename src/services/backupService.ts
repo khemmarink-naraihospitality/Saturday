@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { parseLinkValue } from '../lib/utils';
 import { splitSharedColumns } from '../lib/columnScope';
 import { evaluateColumn, formulaExportValue, formulaFromRow, remapFormula, todayDay } from '../lib/formula';
+import { fetchAllRows } from '../lib/fetchAllRows';
 import type { Column } from '../types';
 // xlsx is loaded lazily on-demand inside exportBoardData() to avoid bundling it at startup
 
@@ -169,13 +170,19 @@ export const backupService = {
      */
     exportSystem: async () => {
         try {
-            // Fetch everything (simplified for prototype)
-            // Real system would need pagination or streaming for massive data
-            const { data: workspaces } = await supabase.from('workspaces').select('*');
-            const { data: boards } = await supabase.from('boards').select('*');
-            const { data: groups } = await supabase.from('groups').select('*');
-            const { data: columns } = await supabase.from('columns').select('*');
-            const { data: items } = await supabase.from('items').select('*');
+            // Every row of each table, a page at a time: a plain select stops at 1,000 rows,
+            // which left this backup holding at most 1,000 items (30-Nov-2026). A table that
+            // can't be read whole stops the export rather than saving a short backup.
+            const all = async (table: string) => {
+                const { data, error } = await fetchAllRows((from, to) => supabase.from(table).select('*').order('id').range(from, to));
+                if (error || !data) throw error || new Error(`Couldn't read ${table}`);
+                return data;
+            };
+            const workspaces = await all('workspaces');
+            const boards = await all('boards');
+            const groups = await all('groups');
+            const columns = await all('columns');
+            const items = await all('items');
 
             const backupData = {
                 version: '1.0',

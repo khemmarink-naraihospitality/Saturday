@@ -61,7 +61,7 @@ Use `useAccessibleWorkspaces` (`src/hooks/useAccessibleWorkspaces.ts`) rather th
 
 Board data is **lazy-loaded in two stages**:
 
-1. `loadUserData()` — fetches all workspaces and board metadata (no columns/groups/items). Sets `isDataLoaded: false` on each board.
+1. `loadUserData()` — fetches all workspaces and board metadata (no columns/groups/items). Sets `isDataLoaded: false` on each board. The boards are read a page at a time with `fetchAllRows` (`src/lib/fetchAllRows.ts`). The API answers at most 1,000 rows whatever `limit` asks for, and an admin can read more boards than that (1,017 on 30-Nov-2026, counting the Trash). Before this, the boards ordered last were cut off: a board just imported (order 998/999) never appeared, and it was imported four times over. A query over a table that can grow past 1,000 rows goes through `fetchAllRows`, ordered by something unique last. The Admin system backup (`exportSystem`) now does too; until then it held at most 1,000 rows of each table, items included.
 2. `loadBoardData(boardId)` — triggered when a board is selected; fetches columns, groups, items, and item dependencies. Sets `isDataLoaded: true`. Guarded by `loadingBoardIds` Set to prevent duplicate fetches.
 
 All mutations use **optimistic updates**: local state is updated immediately, then persisted to Supabase. On DB error, state is reverted and `loadUserData(true)` re-syncs.

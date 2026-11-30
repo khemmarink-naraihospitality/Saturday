@@ -138,7 +138,7 @@ export const LoginPage = () => {
     };
 
     return (
-        <AuthCard title="NHG WorkSpace" subtitle="Login to your WorkSpace">
+        <AuthCard title="Welcome back" subtitle="Log in to NHG WorkSpace — your Spaces, tasks and comments in one place.">
             {error && <div className="auth-message" role="alert">{error}</div>}
 
             <button type="button" className="auth-btn auth-btn--secondary" onClick={handleGoogleLogin}>

@@ -1,24 +1,17 @@
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { useLayoutEffect, type ReactNode } from 'react';
 import { useThemeStore } from '../../store/useThemeStore';
 import { NHG_LOGO } from '../../lib/brand';
+import { AuthShowcase } from './AuthShowcase';
 import './auth.css';
 
-const VIDEO_SOURCES = [
-    { src: 'https://naraihospitalitygroup.com/wp-content/uploads/2024/10/narai-video-banner-compressed.webm', type: 'video/webm' },
-    { src: 'https://naraihospitalitygroup.com/wp-content/uploads/2024/11/Narai_Header-2.mp4', type: 'video/mp4' },
-];
-
-const prefersReducedMotion = () =>
-    typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
 /**
- * The frosted-glass card the sign-in screens sit in: the company's banner
- * footage full screen behind it (no tint over it — the card alone carries the
- * contrast), the Narai "N" tile, a title whose first word is bold, a subtitle,
- * then whatever the screen puts inside. Its colours are its own (Narai Green,
- * Galangal, the #FFFAF0 sheet): nobody is signed in yet, so the palette left
- * in this browser by the last person is set aside while it is shown.
- * Styles: auth.css.
+ * The sign-in page, in two halves (after monday.com's, with no menu bar): on
+ * the left the Narai "N" and NHG WorkSpace, a title whose first word is bold,
+ * a subtitle and whatever the screen puts inside; on the right NHG WorkSpace
+ * at work (AuthShowcase), drawn in code in the brand's look. Below 960px only
+ * the left half shows. Its colours are its own (Narai Green, Galangal, the
+ * #FFFAF0 sheet): nobody is signed in yet, so the palette left in this
+ * browser by the last person is set aside while it is shown. Styles: auth.css.
  */
 export const AuthCard = ({ title, subtitle, children, logoAlt = 'NHG' }: {
     title: string;
@@ -37,38 +30,32 @@ export const AuthCard = ({ title, subtitle, children, logoAlt = 'NHG' }: {
         };
     }, []);
 
-    // Reduced motion: no footage at all, just the Galangal ground.
-    const [stillOnly, setStillOnly] = useState(prefersReducedMotion);
-    useEffect(() => {
-        const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-        if (!query) return;
-        const update = () => setStillOnly(query.matches);
-        query.addEventListener?.('change', update);
-        return () => query.removeEventListener?.('change', update);
-    }, []);
-
     const [first, ...rest] = title.trim().split(/\s+/);
 
     return (
         <div className="auth-page">
-            {!stillOnly && (
-                <video className="auth-page__video" autoPlay loop muted playsInline aria-hidden="true" tabIndex={-1}>
-                    {VIDEO_SOURCES.map(s => <source key={s.src} src={s.src} type={s.type} />)}
-                </video>
-            )}
+            <section className="auth-pane">
+                <div className="auth-pane__brand">
+                    <span className="auth-card__logo"><img src={NHG_LOGO} alt={logoAlt} /></span>
+                    <span className="auth-pane__name">NHG <span>WorkSpace</span></span>
+                </div>
 
-            <main className="auth-card" aria-labelledby="auth-card-title">
-                <header className="auth-card__head">
-                    <div className="auth-card__logo">
-                        <img src={NHG_LOGO} alt={logoAlt} />
-                    </div>
-                    <h1 id="auth-card-title" className="auth-card__title">
-                        <strong>{first}</strong>{rest.length ? ` ${rest.join(' ')}` : ''}
-                    </h1>
-                    {subtitle && <p className="auth-card__subtitle">{subtitle}</p>}
-                </header>
-                <div className="auth-card__body">{children}</div>
-            </main>
+                <main className="auth-card" aria-labelledby="auth-card-title">
+                    <header className="auth-card__head">
+                        <h1 id="auth-card-title" className="auth-card__title">
+                            <strong>{first}</strong>{rest.length ? ` ${rest.join(' ')}` : ''}
+                        </h1>
+                        {subtitle && <p className="auth-card__subtitle">{subtitle}</p>}
+                    </header>
+                    <div className="auth-card__body">{children}</div>
+                </main>
+
+                <p className="auth-pane__foot">Narai Hospitality Group</p>
+            </section>
+
+            <section className="auth-visual">
+                <AuthShowcase />
+            </section>
         </div>
     );
 };

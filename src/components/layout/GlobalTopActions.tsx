@@ -167,8 +167,8 @@ export const GlobalTopActions = () => {
                     <div style={{
                         position: 'absolute',
                         top: '44px',
-                        right: '-80px', // Shift slightly right to align better with edge or center
-                        width: '360px',
+                        right: 0, // its right edge sits on the bell's: the page's rounded panel clips anything past it
+                        width: 'min(360px, calc(100vw - 48px))',
                         backgroundColor: 'hsl(var(--color-bg-surface))', // Use surface color
                         borderRadius: '8px',
                         boxShadow: '0 4px 12px rgba(0,0,0,0.15)',

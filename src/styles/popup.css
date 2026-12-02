@@ -204,3 +204,11 @@
     background: hsl(var(--color-bg-surface));
     border-top: 1px solid hsl(var(--color-border));
 }
+
+/* Google's file picker (Drive attach) builds its own dialog with z-index 1000, which
+   put it behind a popup such as an item's comments (z-index 10000): nothing could be
+   picked. It has to sit above every popup of the app (2-Dec-2026). */
+.picker-dialog-bg,
+.picker-dialog {
+    z-index: 2147483000 !important;
+}

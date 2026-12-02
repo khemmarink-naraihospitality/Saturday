@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import { GripVertical, MoreHorizontal, Lock } from 'lucide-react';
 import { BoardIcon } from './SidebarIcons';
 import type { Board } from '../../../types';
+import { useBoardStore } from '../../../store/useBoardStore';
 
 interface SortableBoardItemProps {
     board: Board;
@@ -32,6 +33,8 @@ export const SortableBoardItem = ({
     can,
     isLastChild
 }: SortableBoardItemProps) => {
+    // Only on the board page: open on a Space Folder's Dashboard, no board is the open one
+    const onBoardPage = useBoardStore(state => state.activePage === 'board');
     const {
         attributes,
         listeners,
@@ -56,7 +59,7 @@ export const SortableBoardItem = ({
             className={clsx('tree-node-leaf', { 'last-child': isLastChild })}
         >
             <div
-                className={clsx('tree-sidebar-item', { active: activeBoardId === board.id })}
+                className={clsx('tree-sidebar-item', { active: onBoardPage && activeBoardId === board.id })}
                 onClick={() => setActiveBoard(board.id)}
                 onDoubleClick={(e) => {
                     e.stopPropagation();

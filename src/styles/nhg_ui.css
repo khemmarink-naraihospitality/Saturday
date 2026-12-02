@@ -167,6 +167,11 @@ html[data-palette='narai'] .sidebar .tree-node-children::before {
     pointer-events: none;
 }
 
+/* The rows under that line start to its right, so a selected capsule's edge never lies over it */
+html[data-palette='narai'] .sidebar .tree-node-children > .tree-node-leaf {
+    padding-left: 28px;
+}
+
 /* …stopping above the "+ Add" row, whose plus sits where the line would run */
 html[data-palette='narai'] .sidebar .tree-node-children:has(> .tree-node-leaf.last-child)::before {
     bottom: 43px;

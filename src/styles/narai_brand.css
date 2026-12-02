@@ -41,8 +41,11 @@ html[data-palette='narai'] .app-main .top-bar {
 html[data-palette='narai'] .app-main h1.top-bar__title {
     font-family: var(--font-family) !important;
     font-size: 10.5px !important;
-    font-weight: 500 !important;
+    font-weight: 600 !important;
     letter-spacing: 0.14em !important;
+    line-height: 1.6 !important;
+    position: relative;
+    top: 2px; /* the same line as a Space's eyebrow (.nhg-eyebrow, y = 31) */
     text-transform: uppercase;
     color: hsl(var(--color-text-tertiary)) !important;
 }

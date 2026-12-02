@@ -167,6 +167,96 @@ html[data-palette='narai'] .cmd-tool:hover {
     color: hsl(var(--color-text-primary));
 }
 
+html[data-palette='narai'] .cmd-tool__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: hsl(var(--color-brand-primary));
+    color: var(--nhg-on-ink);
+    font-size: 10.5px;
+    font-weight: 600;
+}
+
+/* The Options menu: Filter, Sort, Group by and Hide as rows; each picker opens beside it */
+html[data-palette='narai'] .cmd-menu {
+    width: 232px;
+    padding: 6px;
+    border-radius: 16px;
+}
+
+html[data-palette='narai'] .cmd-menu-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: hsl(var(--color-text-primary));
+    cursor: pointer;
+    transition: background-color 0.12s;
+}
+
+html[data-palette='narai'] .cmd-menu-row:hover {
+    background: hsl(var(--color-bg-surface-hover));
+}
+
+html[data-palette='narai'] .cmd-menu-row svg {
+    flex: none;
+    color: hsl(var(--color-text-secondary));
+}
+
+/* What the row is set to: "2", "Status", "Priority" */
+html[data-palette='narai'] .cmd-menu-row__val {
+    margin-left: auto;
+    max-width: 90px;
+    overflow: hidden;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: hsl(var(--color-brand-primary) / 0.1);
+    color: hsl(var(--color-brand-primary));
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html[data-palette='narai'] .cmd-switch {
+    position: relative;
+    margin-left: auto;
+    width: 28px;
+    height: 16px;
+    border-radius: 999px;
+    background: hsl(var(--color-text-primary) / 0.18);
+    transition: background-color 0.15s;
+}
+
+html[data-palette='narai'] .cmd-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.15s;
+}
+
+html[data-palette='narai'] .cmd-switch.is-on {
+    background: hsl(var(--color-brand-primary));
+}
+
+html[data-palette='narai'] .cmd-switch.is-on::after {
+    transform: translateX(12px);
+}
+
 html[data-palette='narai'] .cmd-add {
     display: inline-flex;
     height: 36px;

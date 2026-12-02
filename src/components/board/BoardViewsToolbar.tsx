@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { itemColumns } from '../../lib/columnScope';
-import { Search, Filter, ArrowUpDown, LayoutPanelLeft, ChevronDown, LayoutGrid, Eye, EyeOff, Link2, Plus } from 'lucide-react';
+import { Search, Filter, ArrowUpDown, LayoutPanelLeft, ChevronDown, LayoutGrid, Eye, EyeOff, Link2, Plus, SlidersHorizontal } from 'lucide-react';
 import { useBoardStore } from '../../store/useBoardStore';
 import { createPortal } from 'react-dom';
 import { LinkGroupModal } from './LinkGroupModal';
@@ -174,68 +174,38 @@ export const BoardViewsToolbar = () => {
         </div>
     );
 
-    return (
+    // NHG: Filter, Sort, Group by and Hide live in one Options menu; their pickers open beside it
+    const [showToolsMenu, setShowToolsMenu] = useState(false);
+    const toolsBtnRef = useRef<HTMLDivElement>(null);
+    const showHiddenItems = useBoardStore(state => state.showHiddenItems);
+    const boardFilters = useBoardStore(state => state.boards.find(b => b.id === state.activeBoardId)?.filters);
+    const boardSort = useBoardStore(state => state.boards.find(b => b.id === state.activeBoardId)?.sort);
+    const boardGroupBy = useBoardStore(state => state.boards.find(b => b.id === state.activeBoardId)?.groupByColumnId);
+    const boardColumns = useBoardStore(state => state.boards.find(b => b.id === state.activeBoardId)?.columns);
+    const colTitle = (id?: string | null) => boardColumns?.find(c => c.id === id)?.title || '';
+    const filterCount = (boardFilters || []).reduce((n, f) => n + f.values.length, 0);
+    const filterSummary = filterCount ? String(filterCount) : '';
+    const sortSummary = boardSort ? colTitle(boardSort.columnId) : '';
+    const groupSummary = boardGroupBy ? colTitle(boardGroupBy) : '';
+    const activeToolCount = (filterCount ? 1 : 0) + (boardSort ? 1 : 0) + (boardGroupBy ? 1 : 0);
+    const popTop = (el: HTMLElement) => newUi ? el.getBoundingClientRect().top : el.getBoundingClientRect().bottom + 8;
+    const popLeft = (el: HTMLElement) => {
+        const r = el.getBoundingClientRect();
+        if (!newUi) return r.left;
+        // beside the menu, on whichever side has room for a 290px picker
+        return r.right + 8 + 290 > window.innerWidth ? Math.max(8, r.left - 8 - 290) : r.right + 8;
+    };
+
+    const rows = (
         <>
-        <div className={newUi ? 'cmd-bar' : undefined} style={newUi ? undefined : {
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '8px 0', // Removed horizontal padding to align with container, adjusted vertical
-            marginTop: '16px', // Gap above toolbar
-            backgroundColor: 'hsl(var(--color-bg-canvas))',
-        }}>
-            {/* NHG: one command bar — the views, then search, tools and New Task */}
-            {newUi && <BoardViewsTabs />}
-            {newUi && <div className="cmd-spacer" />}
-
-            {/* Toolbar Items: Primary Action & Tools */}
-            <div style={newUi ? { display: 'contents' } : { display: 'flex', alignItems: 'center', gap: '16px' }}>
-                {!newUi && primaryAction}
-
-                <div 
-                    className={newUi ? 'cmd-search glass-chip' : undefined}
-                    style={newUi ? undefined : { 
-                        ...toolbarItemStyle, 
-                        padding: '0 8px', 
-                        gap: '4px',
-                        border: isSearchFocused ? '1px solid hsl(var(--color-brand-primary))' : 'none',
-                        backgroundColor: isSearchFocused ? 'white' : 'transparent',
-                        boxShadow: isSearchFocused ? '0 0 0 2px rgba(var(--color-brand-primary-rgb), 0.1)' : 'none',
-                        transition: 'all 0.2s'
-                    }}
-                >
-                    <Search size={newUi ? 15 : 16} />
-                    <input
-                        type="text"
-                        aria-label={`Search ${t.items}`}
-                        placeholder={`Search ${t.items}...`}
-                        value={useBoardStore(state => state.searchQuery)}
-                        onChange={(e) => useBoardStore.getState().setSearchQuery(e.target.value)}
-                        onFocus={() => setIsSearchFocused(true)}
-                        onBlur={() => setIsSearchFocused(false)}
-                        style={newUi ? undefined : {
-                            border: 'none',
-                            background: 'none',
-                            outline: 'none',
-                            fontSize: '14px',
-                            color: 'hsl(var(--color-text-primary))',
-                            width: '100px',
-                            padding: '4px 0'
-                        }}
-                    />
-                </div>
-                
-
-                {/* NHG: the four tools sit together in one glass capsule */}
-                <div className={newUi ? 'cmd-tools glass-chip' : undefined} style={newUi ? undefined : { display: 'contents' }}>
                 <div 
                     ref={filterBtnRef}
-                    className={newUi ? 'cmd-tool' : undefined}
+                    className={newUi ? 'cmd-menu-row' : undefined}
                     style={newUi ? undefined : toolbarItemStyle}
                     onClick={() => setShowFilterDropdown(!showFilterDropdown)}
                 >
                     <Filter size={newUi ? 15 : 16} />
-                    <span>Filter</span>
+                    <span>Filter</span>{newUi && filterSummary && <em className="cmd-menu-row__val">{filterSummary}</em>}
                     {!newUi && <ChevronDown size={14} />}
                 </div>
 
@@ -247,8 +217,8 @@ export const BoardViewsToolbar = () => {
                         />
                         <div style={{
                             position: 'fixed',
-                            top: filterBtnRef.current.getBoundingClientRect().bottom + 8,
-                            left: filterBtnRef.current.getBoundingClientRect().left,
+                            top: popTop(filterBtnRef.current),
+                            left: popLeft(filterBtnRef.current),
                             backgroundColor: 'white',
                             border: '1px solid hsl(var(--color-border))',
                             borderRadius: '8px',
@@ -377,12 +347,12 @@ export const BoardViewsToolbar = () => {
 
                 <div 
                     ref={sortBtnRef}
-                    className={newUi ? 'cmd-tool' : undefined}
+                    className={newUi ? 'cmd-menu-row' : undefined}
                     style={newUi ? undefined : toolbarItemStyle}
                     onClick={() => setShowSortDropdown(!showSortDropdown)}
                 >
                     <ArrowUpDown size={newUi ? 15 : 16} />
-                    <span>Sort</span>
+                    <span>Sort</span>{newUi && sortSummary && <em className="cmd-menu-row__val">{sortSummary}</em>}
                 </div>
 
                 {showSortDropdown && sortBtnRef.current && activeBoardId && createPortal(
@@ -393,8 +363,8 @@ export const BoardViewsToolbar = () => {
                         />
                         <div style={{
                             position: 'fixed',
-                            top: sortBtnRef.current.getBoundingClientRect().bottom + 8,
-                            left: sortBtnRef.current.getBoundingClientRect().left,
+                            top: popTop(sortBtnRef.current),
+                            left: popLeft(sortBtnRef.current),
                             backgroundColor: 'white',
                             border: '1px solid hsl(var(--color-border))',
                             borderRadius: '8px',
@@ -446,12 +416,12 @@ export const BoardViewsToolbar = () => {
 
                 <div 
                     ref={groupByBtnRef}
-                    className={newUi ? 'cmd-tool' : undefined}
+                    className={newUi ? 'cmd-menu-row' : undefined}
                     style={newUi ? undefined : toolbarItemStyle}
                     onClick={() => setShowGroupByDropdown(!showGroupByDropdown)}
                 >
                     <LayoutPanelLeft size={newUi ? 15 : 16} />
-                    <span>Group by</span>
+                    <span>Group by</span>{newUi && groupSummary && <em className="cmd-menu-row__val">{groupSummary}</em>}
                 </div>
 
                 {showGroupByDropdown && groupByBtnRef.current && activeBoardId && createPortal(
@@ -462,8 +432,8 @@ export const BoardViewsToolbar = () => {
                         />
                         <div style={{
                             position: 'fixed',
-                            top: groupByBtnRef.current.getBoundingClientRect().bottom + 8,
-                            left: groupByBtnRef.current.getBoundingClientRect().left,
+                            top: popTop(groupByBtnRef.current),
+                            left: popLeft(groupByBtnRef.current),
                             backgroundColor: 'white',
                             border: '1px solid hsl(var(--color-border))',
                             borderRadius: '8px',
@@ -509,14 +479,100 @@ export const BoardViewsToolbar = () => {
                 )}
 
                 <div 
-                    className={newUi ? 'cmd-tool' : undefined}
+                    className={newUi ? 'cmd-menu-row' : undefined}
                     style={newUi ? undefined : toolbarItemStyle}
                     onClick={() => useBoardStore.getState().toggleShowHiddenItems()}
                 >
-                    {useBoardStore(state => state.showHiddenItems) ? <Eye size={newUi ? 15 : 16} /> : <EyeOff size={newUi ? 15 : 16} />}
+                    {showHiddenItems ? <Eye size={newUi ? 15 : 16} /> : <EyeOff size={newUi ? 15 : 16} />}
                     <span>Hide</span>
+                    {newUi && <span className={`cmd-switch${showHiddenItems ? '' : ' is-on'}`} aria-hidden="true" />}
                 </div>
+        </>
+    );
+
+    return (
+        <>
+        <div className={newUi ? 'cmd-bar' : undefined} style={newUi ? undefined : {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '8px 0', // Removed horizontal padding to align with container, adjusted vertical
+            marginTop: '16px', // Gap above toolbar
+            backgroundColor: 'hsl(var(--color-bg-canvas))',
+        }}>
+            {/* NHG: one command bar — the views, then search, tools and New Task */}
+            {newUi && <BoardViewsTabs />}
+            {newUi && <div className="cmd-spacer" />}
+
+            {/* Toolbar Items: Primary Action & Tools */}
+            <div style={newUi ? { display: 'contents' } : { display: 'flex', alignItems: 'center', gap: '16px' }}>
+                {!newUi && primaryAction}
+
+                <div 
+                    className={newUi ? 'cmd-search glass-chip' : undefined}
+                    style={newUi ? undefined : { 
+                        ...toolbarItemStyle, 
+                        padding: '0 8px', 
+                        gap: '4px',
+                        border: isSearchFocused ? '1px solid hsl(var(--color-brand-primary))' : 'none',
+                        backgroundColor: isSearchFocused ? 'white' : 'transparent',
+                        boxShadow: isSearchFocused ? '0 0 0 2px rgba(var(--color-brand-primary-rgb), 0.1)' : 'none',
+                        transition: 'all 0.2s'
+                    }}
+                >
+                    <Search size={newUi ? 15 : 16} />
+                    <input
+                        type="text"
+                        aria-label={`Search ${t.items}`}
+                        placeholder={`Search ${t.items}...`}
+                        value={useBoardStore(state => state.searchQuery)}
+                        onChange={(e) => useBoardStore.getState().setSearchQuery(e.target.value)}
+                        onFocus={() => setIsSearchFocused(true)}
+                        onBlur={() => setIsSearchFocused(false)}
+                        style={newUi ? undefined : {
+                            border: 'none',
+                            background: 'none',
+                            outline: 'none',
+                            fontSize: '14px',
+                            color: 'hsl(var(--color-text-primary))',
+                            width: '100px',
+                            padding: '4px 0'
+                        }}
+                    />
                 </div>
+                
+
+                {/* NHG: the four tools sit together in one glass capsule */}
+                {newUi ? (
+                    <div className="cmd-tools glass-chip">
+                        <div
+                            ref={toolsBtnRef}
+                            className="cmd-tool"
+                            role="button"
+                            aria-haspopup="menu"
+                            aria-expanded={showToolsMenu}
+                            onClick={() => setShowToolsMenu(v => !v)}
+                        >
+                            <SlidersHorizontal size={15} />
+                            <span>Options</span>
+                            {activeToolCount > 0 && <span className="cmd-tool__badge">{activeToolCount}</span>}
+                            <ChevronDown size={13} />
+                        </div>
+                    </div>
+                ) : rows}
+                {newUi && showToolsMenu && toolsBtnRef.current && createPortal(
+                    <>
+                        <div style={{ position: 'fixed', inset: 0, zIndex: 9996 }} onClick={() => setShowToolsMenu(false)} />
+                        <div
+                            className="cmd-menu glass-pop"
+                            role="menu"
+                            style={{ position: 'fixed', top: toolsBtnRef.current.getBoundingClientRect().bottom + 8, left: Math.max(8, toolsBtnRef.current.getBoundingClientRect().right - 232), zIndex: 9997 }}
+                        >
+                            {rows}
+                        </div>
+                    </>,
+                    document.body
+                )}
             </div>
 
             {/* Right Side: Empty (NHG: New Item) */}

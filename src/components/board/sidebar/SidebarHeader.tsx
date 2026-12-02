@@ -1,8 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
-import { Plus, Search, MoreHorizontal, Archive, Home, Star, Menu } from 'lucide-react';
+import { useState } from 'react';
+import { Plus, Search, Home, Star, Menu } from 'lucide-react';
 import { SidebarBoardLists } from './SidebarBoardLists';
 import { useBoardStore } from '../../../store/useBoardStore';
-import { ArchiveTrashModal } from '../../workspace/ArchiveTrashModal';
 import { NHG_LOGO, productName, useNewUi } from '../../../lib/brand';
 import { useTerms } from '../../../lib/terms';
 
@@ -166,7 +165,7 @@ export const SidebarHeader = ({ searchQuery, setSearchQuery, onToggleCollapse }:
 };
 
 /**
- * The workspaces' title with its menu (create, Archive/Trash) and the search
+ * The workspaces' title with its create button and the search
  * box. Saturday draws it at the bottom of the header; NHG's sidebar puts it
  * under the Dashboard area, at the top of the folder tree.
  */
@@ -177,20 +176,6 @@ export const WorkspacesBar = ({ searchQuery, setSearchQuery }: Pick<SidebarHeade
     const [isCreatingWorkspace, setIsCreatingWorkspace] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [newWorkspaceTitle, setNewWorkspaceTitle] = useState('');
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [isArchiveModalOpen, setIsArchiveModalOpen] = useState(false);
-    const menuRef = useRef<HTMLDivElement>(null);
-
-    // Close menu when clicking outside
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-                setIsMenuOpen(false);
-            }
-        };
-        if (isMenuOpen) document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [isMenuOpen]);
 
     const handleCreateWorkspace = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -216,48 +201,20 @@ export const WorkspacesBar = ({ searchQuery, setSearchQuery }: Pick<SidebarHeade
                 <span className="sidebar-section-label" style={{ fontSize: '14px', fontWeight: 600, color: 'hsl(var(--color-text-primary))' }}>{t.Workspaces}</span>
                 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    {/* More Menu (...) */}
-                    <div style={{ position: 'relative' }} ref={menuRef}>
-                        <button
-                            onClick={() => setIsMenuOpen(!isMenuOpen)}
-                            style={{
-                                background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px',
-                                borderRadius: '4px', color: 'hsl(var(--color-text-secondary))', display: 'flex', alignItems: 'center', justifyContent: 'center'
-                            }}
-                            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--color-bg-hover))'}
-                            onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                        >
-                            <MoreHorizontal size={16} />
-                        </button>
-                        
-                        {isMenuOpen && (
-                            <div style={{
-                                position: 'absolute', top: '100%', right: 0, marginTop: '4px', backgroundColor: 'white',
-                                borderRadius: '8px', boxShadow: 'var(--shadow-lg)', border: '1px solid #eee', width: '200px', zIndex: 100, overflow: 'hidden'
-                            }}>
-                                <div style={{ padding: '8px' }}>
-                                    <button
-                                        onClick={() => { setIsMenuOpen(false); setIsCreatingWorkspace(true); }}
-                                        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '10px', padding: '10px', border: 'none', background: 'none', borderRadius: '4px', cursor: 'pointer', textAlign: 'left', color: '#444' }}
-                                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f5f5f5'}
-                                        onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                                    >
-                                        <Plus size={16} />
-                                        <span style={{ fontSize: '14px' }}>{`Create ${t.Workspace}`}</span>
-                                    </button>
-                                    <button
-                                        onClick={() => { setIsMenuOpen(false); setIsArchiveModalOpen(true); }}
-                                        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '10px', padding: '10px', border: 'none', background: 'none', borderRadius: '4px', cursor: 'pointer', textAlign: 'left', color: '#444' }}
-                                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f5f5f5'}
-                                        onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                                    >
-                                        <Archive size={16} />
-                                        <span style={{ fontSize: '14px' }}>Archive/Trash</span>
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-                    </div>
+                    {/* One action: create. Trash lives in the profile menu (2-Dec-2026). */}
+                    <button
+                        onClick={() => setIsCreatingWorkspace(true)}
+                        aria-label={`Create ${t.Workspace}`}
+                        title={`Create ${t.Workspace}`}
+                        style={{
+                            background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px',
+                            borderRadius: '4px', color: 'hsl(var(--color-text-secondary))', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                        }}
+                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--color-bg-hover))'}
+                        onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                    >
+                        <Plus size={16} />
+                    </button>
                 </div>
             </div>
 
@@ -282,10 +239,6 @@ export const WorkspacesBar = ({ searchQuery, setSearchQuery }: Pick<SidebarHeade
             </div>
 
             {/* Modals */}
-            {isArchiveModalOpen && (
-                <ArchiveTrashModal onClose={() => setIsArchiveModalOpen(false)} />
-            )}
-
             {isCreatingWorkspace && (
                 <div style={{
                     position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)',

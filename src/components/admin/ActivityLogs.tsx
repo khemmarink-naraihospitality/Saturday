@@ -25,11 +25,11 @@ const ACTION_ICONS: Record<string, any> = {
 
 const ACTION_LABELS: Record<string, string> = {
     user_signup: 'User Signup',
-    workspace_created: 'Workspace Created',
-    board_created: 'Board Created',
+    workspace_created: 'Space Folder Created',
+    board_created: 'Space Created',
     user_deleted: 'User Deleted',
     role_updated: 'Role Updated',
-    item_value_updated: 'Item Value Updated',
+    item_value_updated: 'Task Value Updated',
 };
 
 export const ActivityLogs = () => {
@@ -167,9 +167,9 @@ export const ActivityLogs = () => {
                                             case 'user_deleted':
                                                 return <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>{`Deleted user: ${meta.full_name || 'Unknown'} (${meta.email || 'N/A'})`}</div>;
                                             case 'workspace_created':
-                                                return <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>{`Created workspace: "${meta.workspace_title || 'Untitled'}"`}</div>;
+                                                return <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>{`Created space folder: "${meta.workspace_title || 'Untitled'}"`}</div>;
                                             case 'board_created':
-                                                return <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>{`Created board: "${meta.board_title || 'Untitled'}" in workspace "${meta.workspace_title || 'Unknown'}"`}</div>;
+                                                return <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>{`Created space: "${meta.board_title || 'Untitled'}" in space folder "${meta.workspace_title || 'Unknown'}"`}</div>;
                                             default:
                                                 return (
                                                     <details style={{ marginTop: '8px' }}>

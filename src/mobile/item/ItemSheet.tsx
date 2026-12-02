@@ -163,7 +163,7 @@ const ItemContent = ({ board, item }: { board: Board; item: Item }) => {
                 <SegmentedTabs<ItemTab>
                     value={tab}
                     onChange={setTab}
-                    ariaLabel="Item sections"
+                    ariaLabel="Task sections"
                     options={[
                         { value: 'columns', label: 'Columns' },
                         { value: 'updates', label: updatesCount > 0 ? `${t.Updates} (${updatesCount})` : t.Updates },

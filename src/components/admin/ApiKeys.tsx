@@ -194,7 +194,7 @@ const AccessPicker = ({ folders, boards, chosenFolders, chosenBoards, onFolders,
         <div>
             <div style={{ position: 'relative', marginBottom: '8px' }}>
                 <Search size={15} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
-                <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search workspaces and boards" style={{ ...input, paddingLeft: '32px' }} aria-label="Search workspaces and boards" />
+                <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search space folders and spaces" style={{ ...input, paddingLeft: '32px' }} aria-label="Search space folders and spaces" />
             </div>
             <div style={{ maxHeight: '320px', overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '4px 0', backgroundColor: 'white' }}>
                 {rows.length ? rows : <p style={{ ...muted, padding: '12px' }}>Nothing matches “{query}”.</p>}
@@ -325,7 +325,7 @@ export const ApiKeys = () => {
 
     const check = () => {
         if (!name.trim()) { setFormError('Give the key a name — say which system will use it.'); return false; }
-        if (chosenFolders.size + chosenBoards.size === 0) { setFormError('Tick at least one workspace or board the key may read.'); return false; }
+        if (chosenFolders.size + chosenBoards.size === 0) { setFormError('Tick at least one space folder or space the key may read.'); return false; }
         return true;
     };
 
@@ -446,8 +446,8 @@ export const ApiKeys = () => {
 
     const access = (k: KeyRow) => {
         const parts = [
-            ...k.workspace_ids.map(id => folderTitle.get(id) ? `${folderTitle.get(id)} (workspace)` : 'A deleted workspace'),
-            ...k.board_ids.map(id => boardTitle.get(id) ?? 'A deleted board'),
+            ...k.workspace_ids.map(id => folderTitle.get(id) ? `${folderTitle.get(id)} (workspace)` : 'A deleted space folder'),
+            ...k.board_ids.map(id => boardTitle.get(id) ?? 'A deleted space'),
         ];
         const summary = [
             k.workspace_ids.length ? `${k.workspace_ids.length} workspace${k.workspace_ids.length === 1 ? '' : 's'}` : '',
@@ -469,8 +469,8 @@ export const ApiKeys = () => {
                             <KeyRound size={20} /> NHG WorkSpace API
                         </h2>
                         <p style={{ ...muted, margin: 0, lineHeight: 1.55 }}>
-                            Lets another system read boards, their items with every column’s value, and the updates on them, as JSON. A key only reads — it can’t change anything —
-                            and only what you pick for it. Private (PIN) boards and anything in the Trash are never served. Each key may make 120 requests a minute, and every request is logged.
+                            Lets another system read spaces, their tasks with every column’s value, and the comments on them, as JSON. A key only reads — it can’t change anything —
+                            and only what you pick for it. Private (PIN) spaces and anything in the Trash are never served. Each key may make 120 requests a minute, and every request is logged.
                         </p>
                     </div>
                     <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -532,7 +532,7 @@ export const ApiKeys = () => {
                         <div>
                             <span style={label}>What it may read</span>
                             <p style={{ ...muted, margin: '0 0 8px', fontSize: '12.5px' }}>
-                                Tick a workspace to include every board in it and in the workspaces under it, now and later; or tick single boards.
+                                Tick a space folder to include every space in it and in the space folders under it, now and later; or tick single spaces.
                             </p>
                             <AccessPicker
                                 key={editing?.id ?? 'new'}
@@ -662,7 +662,7 @@ export const ApiKeys = () => {
                 </div>
                 <ol style={{ margin: '0 0 16px', padding: 0, listStyle: 'none', display: 'grid', gap: '12px' }}>
                     {[
-                        ['Create a key here for that system', 'Name it after the system, and tick only the workspaces and boards it needs. A ticked workspace includes everything under it, and boards added to it later. Private (PIN) boards and the Trash are never included. Manage changes that later.'],
+                        ['Create a key here for that system', 'Name it after the system, and tick only the space folders and spaces it needs. A ticked space folder includes everything under it, and spaces added to it later. Private (PIN) spaces and the Trash are never included. Manage changes that later.'],
                         ['Send it to its developer, privately', 'Copy puts the key’s name, the key and the documentation link in one message. They keep the key on that system’s server; browsers can’t call the API, so it can’t end up in a web page.'],
                         ['The system reads with it', `It sends the key in the Authorization header of a GET request to ${BASE_URL}. It can read, never change; at most 120 requests a minute. Each request shows up in this key’s Last used.`],
                         ['Revoke it when it’s no longer needed', 'Revoke stops the key at once. A system that still uses it gets 401 until it is given a new key.'],

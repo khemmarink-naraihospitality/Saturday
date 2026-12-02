@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { RefreshCw } from 'lucide-react';
 import { useBoardStore } from '../../store/useBoardStore';
-import { useNewUi } from '../../lib/brand';
 import { reword, useTerms } from '../../lib/terms';
 
 export interface ActivityLogListProps {
@@ -31,22 +30,22 @@ const ACTION_LABELS: Record<string, string> = {
     user_signup: 'User Signup',
     role_updated: 'Role Updated',
     user_deleted: 'User Deleted',
-    workspace_created: 'Workspace Created',
-    workspace_deleted: 'Workspace Deleted',
-    workspace_renamed: 'Workspace Renamed',
-    workspace_restored: 'Workspace Restored',
-    workspace_duplicated: 'Workspace Duplicated',
-    workspace_invite_sent: 'Workspace Invite Sent',
+    workspace_created: 'Space Folder Created',
+    workspace_deleted: 'Space Folder Deleted',
+    workspace_renamed: 'Space Folder Renamed',
+    workspace_restored: 'Space Folder Restored',
+    workspace_duplicated: 'Space Folder Duplicated',
+    workspace_invite_sent: 'Space Folder Invite Sent',
     workspace_ownership_transferred: 'Ownership Transferred',
     // Written by the database (supabase/migrations/20261111_folder_owners_own_boards.sql)
     // when someone becomes a folder's owner and is made owner of its boards.
-    workspace_owner_applied_to_boards: 'Owner Added to Boards',
-    board_created: 'Board Created',
-    board_deleted: 'Board Deleted',
-    board_restored: 'Board Restored',
-    board_duplicated: 'Board Duplicated',
-    board_moved: 'Board Moved',
-    board_move_undone: 'Board Move Undone',
+    workspace_owner_applied_to_boards: 'Owner Added to Spaces',
+    board_created: 'Space Created',
+    board_deleted: 'Space Deleted',
+    board_restored: 'Space Restored',
+    board_duplicated: 'Space Duplicated',
+    board_moved: 'Space Moved',
+    board_move_undone: 'Space Move Undone',
     items_moved: 'Tasks Moved',
     api_key_created: 'API Key Created',
     api_key_updated: 'API Key Changed',
@@ -56,19 +55,19 @@ const ACTION_LABELS: Record<string, string> = {
     items_move_undone: 'Move Undone',
     item_notifications_on: 'Notifications On',
     item_notifications_off: 'Notifications Off',
-    board_imported: 'Board Imported',
-    board_invite_sent: 'Board Invite Sent',
+    board_imported: 'Space Imported',
+    board_invite_sent: 'Space Invite Sent',
     invite_accepted: 'Invite Accepted',
     invite_declined: 'Invite Declined',
     member_role_updated: 'Member Role Updated',
     member_removed: 'Member Removed',
 
-    group_created: 'Group Created',
-    group_deleted: 'Group Deleted',
-    group_restored: 'Group Restored',
-    group_renamed: 'Group Renamed',
-    group_linked: 'Group Linked',
-    group_unlinked: 'Group Unlinked',
+    group_created: 'Task Group Created',
+    group_deleted: 'Task Group Deleted',
+    group_restored: 'Task Group Restored',
+    group_renamed: 'Task Group Renamed',
+    group_linked: 'Task Group Linked',
+    group_unlinked: 'Task Group Unlinked',
 
     column_created: 'Column Added',
     column_deleted: 'Column Deleted',
@@ -81,10 +80,10 @@ const ACTION_LABELS: Record<string, string> = {
     item_restored: 'Task Restored',
     item_renamed: 'Task Renamed',
     item_status_updated: 'Status Changed',
-    item_value_updated: 'Item Updated',
-    item_comment_added: 'Update Posted',
-    update_deleted: 'Update Deleted',
-    update_restored: 'Update Restored',
+    item_value_updated: 'Task Updated',
+    item_comment_added: 'Comment Posted',
+    update_deleted: 'Comment Deleted',
+    update_restored: 'Comment Restored',
     item_mention: 'Mentioned',
     item_assigned: 'Task Assigned',
 };
@@ -96,16 +95,12 @@ const ACTION_LABELS: Record<string, string> = {
 export const ActivityLogItem = ({ log, onClickTask, boardName }: { log: ActivityLog; onClickTask: (id: string) => void; boardName?: string }) => {
     const [imgError, setImgError] = useState(false);
     // NHG's words (Space, Task Group, Comment…), src/lib/terms.ts
-    const newUi = useNewUi();
     const t = useTerms();
 
     const { action_type, metadata, actor_name, actor_email, actor_avatar, created_at } = log;
     // const Icon = ACTION_ICONS[action_type] || User; // Default fallback? Activity symbol maybe
     const label = reword(
-        newUi && action_type === 'item_comment_added' ? 'Comment Posted'
-            : newUi && action_type === 'update_deleted' ? 'Comment Deleted'
-            : newUi && action_type === 'update_restored' ? 'Comment Restored'
-            : ACTION_LABELS[action_type] || action_type.replace(/_/g, ' '),
+        ACTION_LABELS[action_type] || action_type.replace(/_/g, ' '),
         t
     );
 
@@ -254,15 +249,15 @@ export const ActivityLogItem = ({ log, onClickTask, boardName }: { log: Activity
             case 'column_restored':
                 return <span>Restored column <strong>{meta.column_title}</strong> from the Trash</span>;
             case 'update_deleted':
-                return <span>{newUi ? 'Deleted a comment on ' : 'Deleted an update on '}<strong>{itemTitle}</strong></span>;
+                return <span>{'Deleted a comment on '}<strong>{itemTitle}</strong></span>;
             case 'update_restored':
-                return <span>{newUi ? 'Restored a comment on ' : 'Restored an update on '}<strong>{itemTitle}</strong> from the Trash</span>;
+                return <span>{'Restored a comment on '}<strong>{itemTitle}</strong> from the Trash</span>;
             case 'column_renamed':
                 return <span>Renamed column <strong>{meta.old_title}</strong> to <strong>{meta.new_title}</strong></span>;
             case 'column_formula_changed':
                 return <span>Changed the formula of <strong>{meta.column_title}</strong></span>;
             case 'item_comment_added':
-                return <span>{newUi ? 'Posted a comment on ' : 'Posted an update on '}<strong>{itemTitle}</strong></span>;
+                return <span>{'Posted a comment on '}<strong>{itemTitle}</strong></span>;
             case 'item_mention':
                 return (
                     <span>

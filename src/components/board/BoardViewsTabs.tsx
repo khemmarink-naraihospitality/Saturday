@@ -9,7 +9,7 @@ const VIEW_ICON: Record<string, LucideIcon> = { main_table: Table2, timeline: Ga
 // AI Summary is on every board: its first section is worked out here and sends
 // nothing anywhere (Admin › AI Settings switches only its Gemini section).
 const VIEWS = [
-    { id: 'main_table', label: 'Main table' },
+    { id: 'main_table', label: 'Table' },
     { id: 'timeline', label: 'Timeline' },
     { id: 'kanban', label: 'Kanban' },
     { id: 'calendar', label: 'Calendar' },

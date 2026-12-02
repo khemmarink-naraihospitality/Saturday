@@ -1,6 +1,6 @@
 import type { Column } from '../../types';
 
-/** The sticky first column ("item name") before the table is scrolled sideways. */
+/** The sticky first column ("task name") before the table is scrolled sideways. */
 export const NAME_COLUMN_WIDTH = 318;
 /** …and how narrow it gets once the table is scrolled sideways. */
 export const NAME_COLUMN_MIN_WIDTH = 166;

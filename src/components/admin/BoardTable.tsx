@@ -131,7 +131,7 @@ export const BoardTable = () => {
                 workspace_id: board.workspace_id,
                 owner_name: board.workspaces?.profiles?.full_name || 'Unknown',
                 owner_email: board.workspaces?.profiles?.email || 'N/A',
-                workspace_title: board.workspaces?.title || 'Unknown Workspace',
+                workspace_title: board.workspaces?.title || 'Unknown Space Folder',
                 members: membersByBoard[board.id] || [],
                 workspace_members: wsMembersByWorkspace[board.workspace_id] || [],
                 is_archived: !!board.is_archived
@@ -228,8 +228,8 @@ export const BoardTable = () => {
         const viaWorkspace = board.workspace_members.filter(m => !onBoard.has(m.id));
 
         const lines = ['Manage members'];
-        if (board.members.length > 0) lines.push(`On this board: ${board.members.map(nameOf).join(', ')}`);
-        if (viaWorkspace.length > 0) lines.push(`Via workspace: ${viaWorkspace.map(nameOf).join(', ')}`);
+        if (board.members.length > 0) lines.push(`On this space: ${board.members.map(nameOf).join(', ')}`);
+        if (viaWorkspace.length > 0) lines.push(`Via space folder: ${viaWorkspace.map(nameOf).join(', ')}`);
         return lines.join('\n');
     };
 
@@ -244,7 +244,7 @@ export const BoardTable = () => {
                     <Search size={18} color="#64748b" />
                     <input
                         type="text"
-                        placeholder="Search boards..."
+                        placeholder="Search spaces..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         style={{
@@ -257,7 +257,7 @@ export const BoardTable = () => {
                     />
                 </div>
                 <label
-                    title="Deleted boards live in Trash and can't be opened until restored"
+                    title="Deleted spaces live in Trash and can't be opened until restored"
                     style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -276,7 +276,7 @@ export const BoardTable = () => {
                         onChange={(e) => setShowDeleted(e.target.checked)}
                         style={{ width: '15px', height: '15px', cursor: 'pointer', accentColor: '#4f46e5' }}
                     />
-                    Show deleted boards
+                    Show deleted spaces
                     {hiddenDeletedCount > 0 && (
                         <span style={{ color: '#94a3b8' }}>({hiddenDeletedCount} hidden)</span>
                     )}
@@ -303,7 +303,7 @@ export const BoardTable = () => {
 
             {/* Table */}
             {loading ? (
-                <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>Loading boards...</div>
+                <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>Loading spaces...</div>
             ) : error ? (
                 <div style={{ padding: '40px', textAlign: 'center', color: '#ef4444' }}>Error: {error}</div>
             ) : (
@@ -311,13 +311,13 @@ export const BoardTable = () => {
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                         <thead>
                             <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                                <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Board</th>
-                                <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Workspace</th>
-                                {/* Says "workspace owner" because that's what it is — the
+                                <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Space</th>
+                                <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Space Folder</th>
+                                {/* Says "space folder owner" because that's what it is — the
                                     boards table has no owner of its own. Labelled plain
                                     "Owner" it read as the person who runs the board, which
                                     is often someone else entirely in the Members column. */}
-                                <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Workspace Owner</th>
+                                <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Space Folder Owner</th>
                                 <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Members</th>
                                 <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Created</th>
                                 <th style={{ padding: '12px 20px', textAlign: 'right', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Actions</th>
@@ -328,11 +328,11 @@ export const BoardTable = () => {
                                 <tr>
                                     <td colSpan={6} style={{ padding: '40px', textAlign: 'center', color: '#94a3b8' }}>
                                         {/* Without this, a search that only matches deleted boards reads
-                                            as "this user has no boards at all", which is a different and
+                                            as "this user has no spaces at all", which is a different and
                                             much more alarming thing than "they're all in Trash". */}
                                         {hiddenDeletedCount > 0
-                                            ? `No live boards found — ${hiddenDeletedCount} deleted ${hiddenDeletedCount === 1 ? 'board matches' : 'boards match'}. Tick "Show deleted boards" to see them.`
-                                            : 'No boards found'}
+                                            ? `No live spaces found — ${hiddenDeletedCount} deleted ${hiddenDeletedCount === 1 ? 'space matches' : 'spaces match'}. Tick "Show deleted spaces" to see them.`
+                                            : 'No spaces found'}
                                     </td>
                                 </tr>
                             ) : (
@@ -343,7 +343,7 @@ export const BoardTable = () => {
                                                 <div style={{ fontWeight: 500, color: board.is_archived ? '#64748b' : '#0f172a', fontSize: '14px' }}>{board.title}</div>
                                                 {board.is_archived && (
                                                     <span
-                                                        title="This board was deleted — restore it from Trash to open it again"
+                                                        title="This space was deleted — restore it from Trash to open it again"
                                                         style={{
                                                             fontSize: '11px',
                                                             fontWeight: 600,
@@ -460,8 +460,8 @@ export const BoardTable = () => {
                                                 }}
                                                 disabled={board.is_archived}
                                                 title={board.is_archived
-                                                    ? 'This board is deleted — restore it from Trash to open it'
-                                                    : 'Open board in a new tab'}
+                                                    ? 'This space is deleted — restore it from Trash to open it'
+                                                    : 'Open space in a new tab'}
                                                 style={{
                                                     padding: '6px 12px',
                                                     backgroundColor: '#f1f5f9',
@@ -496,7 +496,7 @@ export const BoardTable = () => {
                                                 disabled={!canDelete || board.is_archived || deletingId === board.id}
                                                 title={board.is_archived
                                                     ? 'Already deleted — manage it under Trash'
-                                                    : (canDelete ? 'Delete board' : 'Only Super Admin can delete')}
+                                                    : (canDelete ? 'Delete space' : 'Only Super Admin can delete')}
                                                 style={{
                                                     marginLeft: '8px',
                                                     padding: '6px 12px',
@@ -565,7 +565,7 @@ export const BoardTable = () => {
                             Delete "{deletePopover.boardTitle}"?
                         </h4>
                         <p style={{ margin: '0 0 16px 0', fontSize: '13px', color: '#64748b' }}>
-                            The board will be moved to Trash and can be restored later by a Super Admin.
+                            The space will be moved to Trash and can be restored later by a Super Admin.
                         </p>
                         <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
                             <button

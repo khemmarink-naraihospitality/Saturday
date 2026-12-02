@@ -2,19 +2,19 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Save, Mail, Server, ChevronRight, Info, Eye, EyeOff, Lock, CalendarClock, MessageSquare, ThumbsUp, KeyRound, UserPlus } from 'lucide-react';
 
-const DEFAULT_MENTION_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 16px;"><strong>{{mentionedBy}}</strong> mentioned you in <strong>{{itemName}}</strong> on board <strong>{{boardName}}</strong>.</p><div style="background-color: #f8fafc; border-left: 3px solid #a86315; padding: 12px 16px; margin: 0 0 20px; text-align: left; border-radius: 0 4px 4px 0;"><p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.6; font-style: italic;">"{{updatePreview}}"</p></div><a href="{{itemLink}}" style="background-color: #a86315; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; display: inline-block;">View Update</a></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
+const DEFAULT_MENTION_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 16px;"><strong>{{mentionedBy}}</strong> mentioned you in <strong>{{itemName}}</strong> on space <strong>{{boardName}}</strong>.</p><div style="background-color: #f8fafc; border-left: 3px solid #a86315; padding: 12px 16px; margin: 0 0 20px; text-align: left; border-radius: 0 4px 4px 0;"><p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.6; font-style: italic;">"{{updatePreview}}"</p></div><a href="{{itemLink}}" style="background-color: #a86315; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; display: inline-block;">View Comment</a></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
 
-const DEFAULT_ASSIGN_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 24px;"><strong>{{inviterName}}</strong> assigned you to item <strong>{{itemName}}</strong> under <strong>{{groupName}}</strong> in <strong>{{boardName}}</strong>.</p><a href="{{itemLink}}" style="background-color: #a86315; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; display: inline-block;">View Item</a></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
+const DEFAULT_ASSIGN_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 24px;"><strong>{{inviterName}}</strong> assigned you to task <strong>{{itemName}}</strong> under <strong>{{groupName}}</strong> in <strong>{{boardName}}</strong>.</p><a href="{{itemLink}}" style="background-color: #a86315; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; display: inline-block;">View Task</a></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
 
-const DEFAULT_PIN_RESET_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 20px;">You requested to reset the PIN for the private board <strong>{{boardName}}</strong>.</p><div style="font-size: 32px; font-weight: 700; letter-spacing: 6px; color: #1e293b; background-color: #f8fafc; padding: 16px; border-radius: 6px; margin-bottom: 20px;">{{otpCode}}</div><p style="font-size: 13px; color: #94a3b8;">This code expires in {{expiryMinutes}} minutes. If you didn't request this, you can ignore this email.</p></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
+const DEFAULT_PIN_RESET_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 20px;">You requested to reset the PIN for the private space <strong>{{boardName}}</strong>.</p><div style="font-size: 32px; font-weight: 700; letter-spacing: 6px; color: #1e293b; background-color: #f8fafc; padding: 16px; border-radius: 6px; margin-bottom: 20px;">{{otpCode}}</div><p style="font-size: 13px; color: #94a3b8;">This code expires in {{expiryMinutes}} minutes. If you didn't request this, you can ignore this email.</p></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
 
-const DEFAULT_STATUS_UPDATE_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 16px;"><strong>{{inviterName}}</strong> changed the status of <strong>{{itemName}}</strong> on board <strong>{{boardName}}</strong>.</p><div style="background-color: #f8fafc; padding: 12px 16px; margin: 0 0 20px; text-align: center; border-radius: 4px;"><span style="font-size: 13px; color: #94a3b8; text-decoration: line-through;">{{oldStatus}}</span><span style="font-size: 15px; color: #1e293b; font-weight: bold; margin-left: 8px;">→ {{newStatus}}</span></div><a href="{{itemLink}}" style="background-color: #a86315; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; display: inline-block;">View Item</a></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
+const DEFAULT_STATUS_UPDATE_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 16px;"><strong>{{inviterName}}</strong> changed the status of <strong>{{itemName}}</strong> on space <strong>{{boardName}}</strong>.</p><div style="background-color: #f8fafc; padding: 12px 16px; margin: 0 0 20px; text-align: center; border-radius: 4px;"><span style="font-size: 13px; color: #94a3b8; text-decoration: line-through;">{{oldStatus}}</span><span style="font-size: 15px; color: #1e293b; font-weight: bold; margin-left: 8px;">→ {{newStatus}}</span></div><a href="{{itemLink}}" style="background-color: #a86315; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; display: inline-block;">View Task</a></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
 
-const DEFAULT_COMMENT_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 16px;"><strong>{{commenterName}}</strong> commented on <strong>{{itemName}}</strong> on board <strong>{{boardName}}</strong>.</p><div style="background-color: #f8fafc; border-left: 3px solid #a86315; padding: 12px 16px; margin: 0 0 20px; text-align: left; border-radius: 0 4px 4px 0;"><p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.6; font-style: italic;">"{{updatePreview}}"</p></div><a href="{{itemLink}}" style="background-color: #a86315; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; display: inline-block;">View Update</a></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
+const DEFAULT_COMMENT_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 16px;"><strong>{{commenterName}}</strong> commented on <strong>{{itemName}}</strong> on space <strong>{{boardName}}</strong>.</p><div style="background-color: #f8fafc; border-left: 3px solid #a86315; padding: 12px 16px; margin: 0 0 20px; text-align: left; border-radius: 0 4px 4px 0;"><p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.6; font-style: italic;">"{{updatePreview}}"</p></div><a href="{{itemLink}}" style="background-color: #a86315; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; display: inline-block;">View Comment</a></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
 
-const DEFAULT_LIKE_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 24px;"><strong>{{likerName}}</strong> liked your update on <strong>{{itemName}}</strong> on board <strong>{{boardName}}</strong>.</p><a href="{{itemLink}}" style="background-color: #a86315; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; display: inline-block;">View Update</a></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
+const DEFAULT_LIKE_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 24px;"><strong>{{likerName}}</strong> liked your comment on <strong>{{itemName}}</strong> on space <strong>{{boardName}}</strong>.</p><a href="{{itemLink}}" style="background-color: #a86315; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; display: inline-block;">View Comment</a></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
 
-const DEFAULT_DUE_DATE_REMINDER_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 16px;"><strong>{{itemName}}</strong> on board <strong>{{boardName}}</strong> is <strong>{{dueLabel}}</strong>.</p><a href="{{itemLink}}" style="background-color: #a86315; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; display: inline-block;">View Item</a></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
+const DEFAULT_DUE_DATE_REMINDER_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 16px;"><strong>{{itemName}}</strong> on space <strong>{{boardName}}</strong> is <strong>{{dueLabel}}</strong>.</p><a href="{{itemLink}}" style="background-color: #a86315; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; display: inline-block;">View Task</a></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
 
 const DEFAULT_ACCESS_GRANTED_TEMPLATE = `<div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 40px 20px;"><div style="text-align: center; margin-bottom: 20px;"><img src="https://guideline.lubd.com/wp-content/uploads/2025/11/NHG128-1.png" alt="NARAI" style="width: 80px; height: 80px; background-color: #1f291e; object-fit: contain; margin: 0 auto; display: block;" /></div><div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><div style="text-align: center; padding: 20px 20px 10px;"><a href="https://saturday.naraihospitalitygroup.com" style="color: #2563eb; text-decoration: underline; font-weight: bold; font-size: 16px;">saturday.com</a></div><div style="border-bottom: 2px solid #1e293b; margin: 0 20px;"></div><div style="padding: 30px 40px; text-align: center;"><p style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 16px;"><strong>{{inviterName}}</strong> gave you access to the {{targetType}} <strong>{{targetName}}</strong> in <strong>{{workspaceName}}</strong>.</p><div style="background-color: #f8fafc; padding: 12px 16px; margin: 0 0 20px; text-align: center; border-radius: 4px;"><span style="font-size: 13px; color: #94a3b8;">Your role</span><span style="font-size: 15px; color: #1e293b; font-weight: bold; margin-left: 8px;">{{role}}</span></div><a href="{{accessLink}}" style="background-color: #a86315; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 15px; display: inline-block;">Open {{targetType}}</a></div></div><div style="text-align: center; margin-top: 20px; font-size: 11px; color: #94a3b8;">Powered by <strong>NHG BusinessTech Team</strong></div></div>`;
 
@@ -74,7 +74,7 @@ export const EmailSettings = () => {
     });
 
     const [likeTemplate, setLikeTemplate] = useState({
-        subject: '{{likerName}} liked your update on {{itemName}}',
+        subject: '{{likerName}} liked your comment on {{itemName}}',
         bodyHtml: DEFAULT_LIKE_TEMPLATE
     });
 
@@ -140,14 +140,14 @@ export const EmailSettings = () => {
                 } else {
                     // Auto-seed the default PIN reset template so the board-pin Edge Function picks it up
                     const defaultVal = { subject: 'Your PIN reset code for {{boardName}}', bodyHtml: DEFAULT_PIN_RESET_TEMPLATE };
-                    await supabase.from('system_settings').upsert({ key: 'pin_reset_otp_template', value: defaultVal, description: 'Template for Private Board PIN reset OTP' }, { onConflict: 'key' });
+                    await supabase.from('system_settings').upsert({ key: 'pin_reset_otp_template', value: defaultVal, description: 'Template for Private Space PIN reset OTP' }, { onConflict: 'key' });
                 }
                 if (statusUpdateTmpl?.value) {
                     setStatusUpdateTemplate(statusUpdateTmpl.value);
                 } else {
                     // Auto-seed the default status-update template so the Edge Function picks it up
                     const defaultVal = { subject: '{{inviterName}} changed the status of {{itemName}}', bodyHtml: DEFAULT_STATUS_UPDATE_TEMPLATE };
-                    await supabase.from('system_settings').upsert({ key: 'status_update_email_template', value: defaultVal, description: 'Template for item status-change notifications' }, { onConflict: 'key' });
+                    await supabase.from('system_settings').upsert({ key: 'status_update_email_template', value: defaultVal, description: 'Template for task status-change notifications' }, { onConflict: 'key' });
                 }
                 if (dueDateReminderTmpl?.value) {
                     setDueDateReminderTemplate(dueDateReminderTmpl.value);
@@ -165,8 +165,8 @@ export const EmailSettings = () => {
                 if (likeTmpl?.value) {
                     setLikeTemplate(likeTmpl.value);
                 } else {
-                    const defaultVal = { subject: '{{likerName}} liked your update on {{itemName}}', bodyHtml: DEFAULT_LIKE_TEMPLATE };
-                    await supabase.from('system_settings').upsert({ key: 'like_email_template', value: defaultVal, description: 'Template for update-like notifications' }, { onConflict: 'key' });
+                    const defaultVal = { subject: '{{likerName}} liked your comment on {{itemName}}', bodyHtml: DEFAULT_LIKE_TEMPLATE };
+                    await supabase.from('system_settings').upsert({ key: 'like_email_template', value: defaultVal, description: 'Template for comment-like notifications' }, { onConflict: 'key' });
                 }
                 if (resetPasswordTmpl?.value) {
                     setResetPasswordTemplate(resetPasswordTmpl.value);
@@ -178,7 +178,7 @@ export const EmailSettings = () => {
                     setAccessGrantedTemplate(accessGrantedTmpl.value);
                 } else {
                     const defaultVal = { subject: '{{inviterName}} added you to {{targetName}}', bodyHtml: DEFAULT_ACCESS_GRANTED_TEMPLATE };
-                    await supabase.from('system_settings').upsert({ key: 'access_granted_email_template', value: defaultVal, description: 'Template for direct board/workspace access grants' }, { onConflict: 'key' });
+                    await supabase.from('system_settings').upsert({ key: 'access_granted_email_template', value: defaultVal, description: 'Template for direct space/space folder access grants' }, { onConflict: 'key' });
                 }
             }
         } catch (error: any) {
@@ -203,17 +203,17 @@ export const EmailSettings = () => {
                 {
                     key: 'invite_email_template',
                     value: inviteTemplate,
-                    description: 'Template for workspace/board invitations'
+                    description: 'Template for space folder/space invitations'
                 },
                 {
                     key: 'invite_existing_user_template',
                     value: inviteExistingTemplate,
-                    description: 'Template for inviting existing users to a workspace/board'
+                    description: 'Template for inviting existing users to a space folder/space'
                 },
                 {
                     key: 'assign_item_template',
                     value: assignItemTemplate,
-                    description: 'Template for item assignments'
+                    description: 'Template for task assignments'
                 },
                 {
                     key: 'mention_email_template',
@@ -223,12 +223,12 @@ export const EmailSettings = () => {
                 {
                     key: 'pin_reset_otp_template',
                     value: pinResetOtpTemplate,
-                    description: 'Template for Private Board PIN reset OTP'
+                    description: 'Template for Private Space PIN reset OTP'
                 },
                 {
                     key: 'status_update_email_template',
                     value: statusUpdateTemplate,
-                    description: 'Template for item status-change notifications'
+                    description: 'Template for task status-change notifications'
                 },
                 {
                     key: 'due_date_reminder_email_template',
@@ -243,7 +243,7 @@ export const EmailSettings = () => {
                 {
                     key: 'like_email_template',
                     value: likeTemplate,
-                    description: 'Template for update-like notifications'
+                    description: 'Template for comment-like notifications'
                 },
                 {
                     key: 'reset_password_email_template',
@@ -253,7 +253,7 @@ export const EmailSettings = () => {
                 {
                     key: 'access_granted_email_template',
                     value: accessGrantedTemplate,
-                    description: 'Template for direct board/workspace access grants'
+                    description: 'Template for direct space/space folder access grants'
                 }
             ];
 
@@ -512,7 +512,7 @@ export const EmailSettings = () => {
                 <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Mail size={20} color="#10b981" />
                     Invitation Email Template (New Users)
-                    <span title="สถานการณ์ที่ส่ง: เมื่อเชิญอีเมลที่ 'ไม่เคยมีบัญชีในระบบ' (ไม่ว่าเข้า Workspace, Board หรือคอลัมน์ Person)&#10;จุดประสงค์: ลิงก์จะพาสร้างบัญชีครั้งแรกและเข้าสู่กระดาน" style={{ display: 'flex' }}>
+                    <span title="สถานการณ์ที่ส่ง: เมื่อเชิญอีเมลที่ 'ไม่เคยมีบัญชีในระบบ' (ไม่ว่าเข้า Space Folder, Space หรือคอลัมน์ Person)&#10;จุดประสงค์: ลิงก์จะพาสร้างบัญชีครั้งแรกและเข้าสู่กระดาน" style={{ display: 'flex' }}>
                         <Info size={16} color="#94a3b8" style={{ cursor: 'help', marginLeft: '4px' }} />
                     </span>
                 </h2>
@@ -568,7 +568,7 @@ export const EmailSettings = () => {
                 <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Mail size={20} color="#f59e0b" />
                     Invitation Email Template (Existing Users)
-                    <span title="สถานการณ์ที่ส่ง: เมื่อพนักงาน 'มีบัญชีอยู่แล้ว' แต่เพิ่งถูกเชิญเข้า Board/Workspace ใหม่ที่ไม่เคยมีสิทธิ์มาก่อน&#10;จุดประสงค์: ลิงก์ข้อความจะพาไปใช้บอร์ดทันที ไม่ต้องยืนยันตัวตนซ้ำ" style={{ display: 'flex' }}>
+                    <span title="สถานการณ์ที่ส่ง: เมื่อพนักงาน 'มีบัญชีอยู่แล้ว' แต่เพิ่งถูกเชิญเข้า Space/Space Folder ใหม่ที่ไม่เคยมีสิทธิ์มาก่อน&#10;จุดประสงค์: ลิงก์ข้อความจะพาไปใช้บอร์ดทันที ไม่ต้องยืนยันตัวตนซ้ำ" style={{ display: 'flex' }}>
                         <Info size={16} color="#94a3b8" style={{ cursor: 'help', marginLeft: '4px' }} />
                     </span>
                 </h2>
@@ -623,8 +623,8 @@ export const EmailSettings = () => {
             <div className="card-surface" style={{ padding: '24px', marginBottom: '24px' }}>
                 <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Mail size={20} color="#3b82f6" />
-                    Item Assignment Template (Person Column)
-                    <span title="สถานการณ์ที่ส่ง: เมื่อมอบหมายงาน (คอลัมน์ Person) ให้พนักงานที่ 'มีสิทธิ์ใน Board นี้อยู่แล้ว'&#10;จุดประสงค์: แจ้งเตือนระดับงาน (Task) พร้อมลิงก์ไปยัง Item นั้นรวดเร็ว" style={{ display: 'flex' }}>
+                    Task Assignment Template (Person Column)
+                    <span title="สถานการณ์ที่ส่ง: เมื่อมอบหมายงาน (คอลัมน์ Person) ให้พนักงานที่ 'มีสิทธิ์ใน Space นี้อยู่แล้ว'&#10;จุดประสงค์: แจ้งเตือนระดับงาน (Task) พร้อมลิงก์ไปยัง Task นั้นรวดเร็ว" style={{ display: 'flex' }}>
                         <Info size={16} color="#94a3b8" style={{ cursor: 'help', marginLeft: '4px' }} />
                     </span>
                 </h2>
@@ -684,7 +684,7 @@ export const EmailSettings = () => {
                 <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Mail size={20} color="#f97316" />
                     Mention Email Template
-                    <span title="สถานการณ์ที่ส่ง: เมื่อมีการ @mention ผู้ใช้ใน Updates&#10;จุดประสงค์: แจ้งเตือนทางอีเมล์พร้อมลิงก์กลับไปยัง Item นั้น" style={{ display: 'flex' }}>
+                    <span title="สถานการณ์ที่ส่ง: เมื่อมีการ @mention ผู้ใช้ใน Comments&#10;จุดประสงค์: แจ้งเตือนทางอีเมล์พร้อมลิงก์กลับไปยัง Item นั้น" style={{ display: 'flex' }}>
                         <Info size={16} color="#94a3b8" style={{ cursor: 'help', marginLeft: '4px' }} />
                     </span>
                 </h2>
@@ -748,7 +748,7 @@ export const EmailSettings = () => {
                 <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Mail size={20} color="#6366f1" />
                     Status Update Email Template
-                    <span title="สถานการณ์ที่ส่ง: เมื่อมีการเปลี่ยน Status ของ Item&#10;จุดประสงค์: แจ้งเตือนทุกคนใน Person column ของ Item นั้นทางอีเมล์" style={{ display: 'flex' }}>
+                    <span title="สถานการณ์ที่ส่ง: เมื่อมีการเปลี่ยน Status ของ Task&#10;จุดประสงค์: แจ้งเตือนทุกคนใน Person column ของ Task นั้นทางอีเมล์" style={{ display: 'flex' }}>
                         <Info size={16} color="#94a3b8" style={{ cursor: 'help', marginLeft: '4px' }} />
                     </span>
                 </h2>
@@ -878,7 +878,7 @@ export const EmailSettings = () => {
                 <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <ThumbsUp size={20} color="#D4A000" />
                     Like Email Template
-                    <span title="สถานการณ์ที่ส่ง: เมื่อมีคนกด Like บน Update ของผู้ใช้&#10;จุดประสงค์: แจ้งเตือนเจ้าของ Update นั้นทางอีเมล์" style={{ display: 'flex' }}>
+                    <span title="สถานการณ์ที่ส่ง: เมื่อมีคนกด Like บน Comment ของผู้ใช้&#10;จุดประสงค์: แจ้งเตือนเจ้าของ Comment นั้นทางอีเมล์" style={{ display: 'flex' }}>
                         <Info size={16} color="#94a3b8" style={{ cursor: 'help', marginLeft: '4px' }} />
                     </span>
                 </h2>
@@ -940,7 +940,7 @@ export const EmailSettings = () => {
                 <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <CalendarClock size={20} color="#e2445c" />
                     Due Date Reminder Email Template
-                    <span title="สถานการณ์ที่ส่ง: ทุกวันตอน 08:00 UTC เมื่อ Due Date ของ Item ตรงกับรอบแจ้งเตือนที่ตั้งไว้&#10;จุดประสงค์: แจ้งเตือนทุกคนใน Person column ของ Item นั้นทางอีเมล์" style={{ display: 'flex' }}>
+                    <span title="สถานการณ์ที่ส่ง: ทุกวันตอน 08:00 UTC เมื่อ Due Date ของ Task ตรงกับรอบแจ้งเตือนที่ตั้งไว้&#10;จุดประสงค์: แจ้งเตือนทุกคนใน Person column ของ Task นั้นทางอีเมล์" style={{ display: 'flex' }}>
                         <Info size={16} color="#94a3b8" style={{ cursor: 'help', marginLeft: '4px' }} />
                     </span>
                 </h2>
@@ -1001,7 +1001,7 @@ export const EmailSettings = () => {
                 <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Lock size={20} color="#6366f1" />
                     PIN Reset OTP Template
-                    <span title="สถานการณ์ที่ส่ง: เมื่อ Board Owner กด 'Forgot PIN?' บน Private Board&#10;จุดประสงค์: ส่งโค้ด OTP 6 หลักไปยังอีเมลของ Owner เพื่อตั้ง PIN ใหม่" style={{ display: 'flex' }}>
+                    <span title="สถานการณ์ที่ส่ง: เมื่อ Space Owner กด 'Forgot PIN?' บน Private Space&#10;จุดประสงค์: ส่งโค้ด OTP 6 หลักไปยังอีเมลของ Owner เพื่อตั้ง PIN ใหม่" style={{ display: 'flex' }}>
                         <Info size={16} color="#94a3b8" style={{ cursor: 'help', marginLeft: '4px' }} />
                     </span>
                 </h2>
@@ -1110,7 +1110,7 @@ export const EmailSettings = () => {
                 <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <UserPlus size={20} color="#6366f1" />
                     Access Granted Email Template
-                    <span title="สถานการณ์ที่ส่ง: เมื่อผู้ใช้ที่มีบัญชีอยู่แล้ว ถูกเพิ่มเข้า Board หรือ Workspace โดยตรง (ไม่ต้องกดตอบรับ)&#10;จุดประสงค์: แจ้งให้ทราบว่าได้สิทธิ์เข้าถึงอะไร พร้อมลิงก์เปิดเข้าได้ทันที" style={{ display: 'flex' }}>
+                    <span title="สถานการณ์ที่ส่ง: เมื่อผู้ใช้ที่มีบัญชีอยู่แล้ว ถูกเพิ่มเข้า Space หรือ Space Folder โดยตรง (ไม่ต้องกดตอบรับ)&#10;จุดประสงค์: แจ้งให้ทราบว่าได้สิทธิ์เข้าถึงอะไร พร้อมลิงก์เปิดเข้าได้ทันที" style={{ display: 'flex' }}>
                         <Info size={16} color="#94a3b8" style={{ cursor: 'help', marginLeft: '4px' }} />
                     </span>
                 </h2>
@@ -1123,7 +1123,7 @@ export const EmailSettings = () => {
                     <code style={codeStyle}>{'{{role}}'}</code>{' '}
                     <code style={codeStyle}>{'{{accessLink}}'}</code>
                     <div style={{ marginTop: '8px', fontSize: '12px' }}>
-                        <code style={codeStyle}>{'{{targetType}}'}</code> จะเป็น <strong>board</strong> หรือ <strong>workspace</strong> — template เดียวนี้ใช้กับทั้งสองกรณี
+                        <code style={codeStyle}>{'{{targetType}}'}</code> จะเป็น <strong>space</strong> หรือ <strong>space folder</strong> — template เดียวนี้ใช้กับทั้งสองกรณี
                     </div>
                 </div>
 

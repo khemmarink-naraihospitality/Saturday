@@ -138,7 +138,7 @@ export const AISettings = () => {
                     </div>
                 </div>
                 <p style={{ fontSize: '13.5px', color: '#64748b', margin: '0 0 24px' }}>
-                    Every board has an <strong>AI Summary</strong> tab. Its first section is worked out in the app and sends nothing anywhere. When this is on, its second section can send a board's tasks and comments to Google's Gemini API (free tier) to write a summary. Private boards are never sent. The key is used only on the server.
+                    Every space has an <strong>AI Summary</strong> tab. Its first section is worked out in the app and sends nothing anywhere. When this is on, its second section can send a space's tasks and comments to Google's Gemini API (free tier) to write a summary. Private spaces are never sent. The key is used only on the server.
                 </p>
 
                 {/* Status badge */}

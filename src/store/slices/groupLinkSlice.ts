@@ -51,14 +51,14 @@ export const createGroupLinkSlice: StateCreator<
 > = (set, get) => ({
     linkGroupToOther: async (sourceBoardId, sourceGroupId, newGroupTitle) => {
         const { activeBoardId } = get();
-        if (!activeBoardId) return { success: false, error: 'No active board' };
+        if (!activeBoardId) return { success: false, error: 'No active space' };
 
         const { data: existingLinks } = await supabase
             .from('group_links')
             .select('id')
             .or(`group_a_id.eq.${sourceGroupId},group_b_id.eq.${sourceGroupId}`);
         if (existingLinks && existingLinks.length > 0) {
-            return { success: false, error: reword('This group is already linked to another group.', terms()) };
+            return { success: false, error: reword('This task group is already linked to another task group.', terms()) };
         }
 
         const { data: { user } } = await supabase.auth.getUser();
@@ -77,7 +77,7 @@ export const createGroupLinkSlice: StateCreator<
             .order('order');
 
         if (sourceColumnsError) {
-            return { success: false, error: `Failed to read the source board's columns: ${sourceColumnsError.message}` };
+            return { success: false, error: `Failed to read the source space's columns: ${sourceColumnsError.message}` };
         }
 
         const { data: currentColumns, error: currentColumnsError } = await supabase
@@ -87,7 +87,7 @@ export const createGroupLinkSlice: StateCreator<
             .eq('is_archived', false);
 
         if (currentColumnsError) {
-            return { success: false, error: `Failed to read this board's columns: ${currentColumnsError.message}` };
+            return { success: false, error: `Failed to read this space's columns: ${currentColumnsError.message}` };
         }
 
         const columnMapSourceToCurrent: Record<string, ColumnMapEntry> = {};
@@ -182,7 +182,7 @@ export const createGroupLinkSlice: StateCreator<
         if (newColumnRows.length > 0) {
             const { error: insertColumnsError } = await supabase.from('columns').insert(newColumnRows);
             if (insertColumnsError) {
-                return { success: false, error: `Failed to add the source board's missing columns: ${insertColumnsError.message}` };
+                return { success: false, error: `Failed to add the source space's missing columns: ${insertColumnsError.message}` };
             }
         }
 
@@ -208,14 +208,14 @@ export const createGroupLinkSlice: StateCreator<
 
         const { error: groupError } = await supabase.from('groups').insert({ id: newGroupId, board_id: activeBoardId, title: newGroupTitle, color, order: groupOrder });
         if (groupError) {
-            console.error('linkGroupToOther: failed to create new group', groupError);
-            return { success: false, error: `Failed to create the new group: ${groupError.message}` };
+            console.error('linkGroupToOther: failed to create new task group', groupError);
+            return { success: false, error: `Failed to create the new task group: ${groupError.message}` };
         }
         if (newSubitemColumnRows.length > 0) {
             const { error: subColumnsError } = await supabase.from('columns').insert(newSubitemColumnRows);
             if (subColumnsError) {
                 await supabase.from('groups').delete().eq('id', newGroupId);
-                return { success: false, error: `Failed to add the group's subitem columns: ${subColumnsError.message}` };
+                return { success: false, error: `Failed to add the task group's subtask columns: ${subColumnsError.message}` };
             }
         }
 
@@ -228,9 +228,9 @@ export const createGroupLinkSlice: StateCreator<
             .range(from, to));
 
         if (fetchError) {
-            console.error('linkGroupToOther: failed to read source items', fetchError);
+            console.error('linkGroupToOther: failed to read source tasks', fetchError);
             await supabase.from('groups').delete().eq('id', newGroupId);
-            return { success: false, error: `Failed to read the source group's items: ${fetchError.message}` };
+            return { success: false, error: `Failed to read the source task group's tasks: ${fetchError.message}` };
         }
 
         const topLevel = (sourceItems || []).filter(i => !i.parent_id);
@@ -260,9 +260,9 @@ export const createGroupLinkSlice: StateCreator<
                 values: i.values, updates: i.updates || [], is_hidden: i.isHidden, order: i.order, parent_id: null
             })));
             if (topLevelInsertError) {
-                console.error('linkGroupToOther: failed to insert top-level items', topLevelInsertError);
+                console.error('linkGroupToOther: failed to insert top-level tasks', topLevelInsertError);
                 await supabase.from('groups').delete().eq('id', newGroupId);
-                return { success: false, error: `Failed to copy items into the new group: ${topLevelInsertError.message}` };
+                return { success: false, error: `Failed to copy tasks into the new task group: ${topLevelInsertError.message}` };
             }
         }
 
@@ -289,9 +289,9 @@ export const createGroupLinkSlice: StateCreator<
                 values: i.values, updates: i.updates || [], is_hidden: i.isHidden, order: i.order, parent_id: i.parentId || null
             })));
             if (subItemInsertError) {
-                console.error('linkGroupToOther: failed to insert sub-items', subItemInsertError);
+                console.error('linkGroupToOther: failed to insert subtasks', subItemInsertError);
                 await supabase.from('groups').delete().eq('id', newGroupId);
-                return { success: false, error: `Failed to copy sub-items into the new group: ${subItemInsertError.message}` };
+                return { success: false, error: `Failed to copy subtasks into the new task group: ${subItemInsertError.message}` };
             }
         }
 
@@ -310,7 +310,7 @@ export const createGroupLinkSlice: StateCreator<
         if (linkError) {
             console.error('linkGroupToOther: failed to create group_links row', linkError);
             await supabase.from('groups').delete().eq('id', newGroupId);
-            return { success: false, error: `Failed to create the group link: ${linkError.message}` };
+            return { success: false, error: `Failed to create the task group link: ${linkError.message}` };
         }
 
         // 7. Optimistically update local state — appending any newly created
@@ -375,7 +375,7 @@ export const createGroupLinkSlice: StateCreator<
             .delete()
             .or(`group_a_id.eq.${groupId},group_b_id.eq.${groupId}`);
         if (error) {
-            console.error('Failed to unlink group:', error);
+            console.error('Failed to unlink task group:', error);
             return;
         }
 

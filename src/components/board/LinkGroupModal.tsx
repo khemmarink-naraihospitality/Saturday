@@ -183,7 +183,7 @@ export const LinkGroupModal = ({ onClose }: LinkGroupModalProps) => {
                             <div style={{ display: 'flex', gap: '10px', padding: '12px', borderRadius: '6px', backgroundColor: 'hsl(var(--color-bg-hover))', border: '1px solid hsl(var(--color-border))' }}>
                                 <AlertTriangle size={18} color="hsl(var(--color-text-secondary))" style={{ flexShrink: 0, marginTop: '1px' }} />
                                 <div style={{ fontSize: '12px', color: 'hsl(var(--color-text-secondary))', lineHeight: 1.5 }}>
-                                    Any columns from <strong>{selected.sourceBoardTitle}</strong> that this board doesn't already have will be added so every field syncs — this affects the whole board, so the new columns will also appear (empty) on every other group here. Existing columns and data are never changed or removed.
+                                    Any columns from <strong>{selected.sourceBoardTitle}</strong> that this space doesn't already have will be added so every field syncs — this affects the whole space, so the new columns will also appear (empty) on every other task group here. Existing columns and data are never changed or removed.
                                 </div>
                             </div>
 

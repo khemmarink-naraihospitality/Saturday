@@ -202,7 +202,7 @@ const AddInput = ({ placeholder, value, onChange, onSubmit, onCancel }: {
     );
 };
 
-/** A group's last row: "+ Add {Item}" (an inline input when tapped) and the column roll-ups. */
+/** A group's last row: "+ Add {Task}" (an inline input when tapped) and the column roll-ups. */
 export const FooterRow = memo(({ label, columns, items, ctx, groupColor, adding, draft, onStartAdd, onDraft, onSubmit, onCancel }: {
     label: string;
     columns: Column[];
@@ -260,7 +260,7 @@ export const SubHeaderRow = memo(({ columns, groupColor }: { columns: Column[]; 
 });
 SubHeaderRow.displayName = 'SubHeaderRow';
 
-/** "+ Add subitem" under a parent's sub-items. */
+/** "+ Add subtask" under a parent's sub-items. */
 export const SubFooterRow = memo(({ groupColor, ctx, adding, draft, onStartAdd, onDraft, onSubmit, onCancel }: {
     groupColor: string;
     ctx: RowContext;

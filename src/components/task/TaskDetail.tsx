@@ -4,7 +4,6 @@ import { useUserStore } from '../../store/useUserStore';
 import { X, MessageSquare, FileText, Trash2, Plus, ExternalLink, Edit2, Paperclip, Link2, ChevronDown, ThumbsUp, Reply as ReplyIcon } from 'lucide-react';
 import { GifStickerPicker } from '../ui/GifStickerPicker';
 import { ConfirmModal } from '../ui/ConfirmModal';
-import { useNewUi } from '../../lib/brand';
 import { useTerms } from '../../lib/terms';
 import { RichTextEditor } from '../ui/RichTextEditor';
 import { fileLinkFromUrl, ONEDRIVE_ICON } from '../../lib/fileLinks';
@@ -18,8 +17,7 @@ import { displayUpdateHtml } from '../../lib/linkify';
 import { getDedupedUpdates, hasHtmlContent, repliesTo, splitThreads } from '../../lib/updates';
 
 export const TaskDetail = ({ itemId, onClose }: { itemId: string; onClose: () => void }) => {
-    // NHG's words for things (Task, Comment…), src/lib/terms.ts
-    const newUi = useNewUi();
+    // The words for things (Task, Comment…), src/lib/terms.ts
     const t = useTerms();
     const board = useBoardStore(state => state.boards.find(b => b.id === state.activeBoardId));
     const activeItem = board?.items.find(i => i.id === itemId);
@@ -732,10 +730,10 @@ export const TaskDetail = ({ itemId, onClose }: { itemId: string; onClose: () =>
                                     {/* text-align:center on the wrapper doesn't center this — img is
                                         display:block under the app's CSS reset, so block-level centering
                                         needs its own margin:auto rather than relying on the parent. */}
-                                    <img src="https://cdn.monday.com/images/pulse-page-empty-state.svg" alt="No updates" style={{ width: '200px', opacity: 0.6, display: 'block', margin: '0 auto' }} />
+                                    <img src="https://cdn.monday.com/images/pulse-page-empty-state.svg" alt="No comments" style={{ width: '200px', opacity: 0.6, display: 'block', margin: '0 auto' }} />
                                 </div>
                                 <h3 style={{ margin: '0 0 8px 0', fontSize: '18px', fontWeight: 500 }}>{`No ${t.updates} yet for this ${t.item}`}</h3>
-                                <p style={{ margin: 0, fontSize: '14px' }}>{newUi ? 'Be the first to comment on progress, mention someone or upload files.' : 'Be the first one to update about progress, mention someone or upload files.'}</p>
+                                <p style={{ margin: 0, fontSize: '14px' }}>{'Be the first to comment on progress, mention someone or upload files.'}</p>
                             </div>
                         ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>

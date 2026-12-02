@@ -156,7 +156,7 @@ export const BoardViewsToolbar = () => {
                             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                         >
                             <LayoutGrid size={16} />
-                            <span>{newUi ? `New ${t.group}` : 'New group of items'}</span>
+                            <span>{`New ${t.group}`}</span>
                         </div>
                         <div
                             onClick={handleOpenLinkGroup}

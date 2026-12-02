@@ -125,7 +125,7 @@ export const Dots = ({ count, active, label }: { count: number; active: number; 
         </div>
     ) : null;
 
-/** A row in an action sheet ("New board", "Copy link", "Delete"). */
+/** A row in an action sheet ("New space", "Copy link", "Delete"). */
 export const ActionRow = ({ icon, label, onClick, danger = false, disabled = false, right }: {
     icon?: ReactNode;
     label: ReactNode;

@@ -49,7 +49,7 @@ export const BoardToolbar = ({ boardId }: { boardId: string }) => {
 
     return (
         <>
-            <div className="m-board-toolbar" role="toolbar" aria-label="Board tools">
+            <div className="m-board-toolbar" role="toolbar" aria-label="Space tools">
                 {searching ? (
                     <label className="m-board-toolbar__search">
                         <span className="m-board-toolbar__search-icon"><Search size={17} strokeWidth={2.3} /></span>

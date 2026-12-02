@@ -21,8 +21,8 @@ export const RoleSelector = ({ value, onChange, disabled = false, allowedRoles, 
     const roles = allowedRoles || (isWorkspace ? ['member'] : ['viewer', 'member', 'admin']);
 
     const roleLabels: Record<string, string> = isWorkspace ? {
-        member: 'Workspace - Member',
-        owner: 'Workspace - Owner',
+        member: 'Space Folder - Member',
+        owner: 'Space Folder - Owner',
         guest: 'Guest'
     } : {
         viewer: 'Viewer',
@@ -33,14 +33,14 @@ export const RoleSelector = ({ value, onChange, disabled = false, allowedRoles, 
     };
 
     const roleDescriptions: Record<string, string> = isWorkspace ? {
-        member: 'Access all boards & create boards',
+        member: 'Access all spaces & create spaces',
         owner: 'Full control',
-        guest: 'Invited to one board only — manage access from that board'
+        guest: 'Invited to one space only — manage access from that space'
     } : {
         viewer: 'Can view only',
-        member: 'Can edit items & columns',
-        editor: 'Can edit items & columns',
-        admin: 'Can manage members & boards',
+        member: 'Can edit tasks & columns',
+        editor: 'Can edit tasks & columns',
+        admin: 'Can manage members & spaces',
         owner: 'Full control'
     };
     // NHG's words (src/lib/terms.ts)

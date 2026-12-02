@@ -287,7 +287,7 @@ const InboxFeed = () => {
                     }}>
                         {feedNotifications.length}
                     </div>
-                    <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'hsl(var(--color-text-primary))', margin: 0 }}>{newUi ? 'Inbox' : 'Update feed (Inbox)'}</h2>
+                    <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'hsl(var(--color-text-primary))', margin: 0 }}>{newUi ? 'Inbox' : 'Comment feed (Inbox)'}</h2>
                 </div>
                 {/* See All Button */}
                 <button
@@ -302,7 +302,7 @@ const InboxFeed = () => {
 
             <div className="card-surface home-feed">
                 {isLoading && feedNotifications.length === 0 ? (
-                    <div className="home-feed__state">{newUi ? 'Loading your inbox...' : 'Loading updates...'}</div>
+                    <div className="home-feed__state">{newUi ? 'Loading your inbox...' : 'Loading comments...'}</div>
                 ) : feedNotifications.length === 0 ? (
                     <div className="home-feed__state">
                         <strong>You're all caught up</strong>

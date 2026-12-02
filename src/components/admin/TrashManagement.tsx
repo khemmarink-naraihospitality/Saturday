@@ -51,15 +51,15 @@ export const TrashManagement = () => {
         setBoards((boardData || []).map((b: any) => ({
             id: b.id,
             title: b.title,
-            workspaceTitle: b.workspaces?.title || 'Unknown Workspace'
+            workspaceTitle: b.workspaces?.title || 'Unknown Space Folder'
         })));
 
         setGroups((groupData || []).map((g: any) => ({
             id: g.id,
             title: g.title,
             boardId: g.board_id,
-            boardTitle: g.boards?.title || 'Unknown Board',
-            workspaceTitle: g.boards?.workspaces?.title || 'Unknown Workspace'
+            boardTitle: g.boards?.title || 'Unknown Space',
+            workspaceTitle: g.boards?.workspaces?.title || 'Unknown Space Folder'
         })));
 
         setIsLoading(false);
@@ -142,10 +142,10 @@ export const TrashManagement = () => {
                 <div style={{ padding: '20px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                         <Trello size={16} color="#64748b" />
-                        <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#0f172a' }}>Archived Boards ({filteredBoards.length})</h3>
+                        <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#0f172a' }}>Archived Spaces ({filteredBoards.length})</h3>
                     </div>
                     {filteredBoards.length === 0 ? (
-                        <div style={{ padding: '16px', textAlign: 'center', color: '#94a3b8', fontSize: '13px', marginBottom: '24px' }}>No archived boards.</div>
+                        <div style={{ padding: '16px', textAlign: 'center', color: '#94a3b8', fontSize: '13px', marginBottom: '24px' }}>No archived spaces.</div>
                     ) : (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '24px' }}>
                             {filteredBoards.map(b => (
@@ -165,10 +165,10 @@ export const TrashManagement = () => {
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                         <Layers size={16} color="#64748b" />
-                        <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#0f172a' }}>Archived Groups ({filteredGroups.length})</h3>
+                        <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#0f172a' }}>Archived Task Groups ({filteredGroups.length})</h3>
                     </div>
                     {filteredGroups.length === 0 ? (
-                        <div style={{ padding: '16px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>No archived groups.</div>
+                        <div style={{ padding: '16px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>No archived task groups.</div>
                     ) : (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                             {filteredGroups.map(g => (

@@ -80,7 +80,7 @@ export const PeopleEditor = ({ open, onClose, board, item, column, value }: Edit
         setInviting(null);
         onClose();
         await inviteAndAssignUser(board.id, target.id, role, item.id, column.id);
-        mobileToast(`${target.full_name || target.email} can now see this board`);
+        mobileToast(`${target.full_name || target.email} can now see this space`);
     };
 
     const inviteEmail = async () => {
@@ -157,9 +157,9 @@ export const PeopleEditor = ({ open, onClose, board, item, column, value }: Edit
                             </button>
                         );
                     })}
-                    {members.length === 0 && !q && <div className="m-empty">No one has been added to this board yet.</div>}
+                    {members.length === 0 && !q && <div className="m-empty">No one has been added to this space yet.</div>}
 
-                    {q && (results.length > 0 || searching) && <div className="m-check-list__label">Not on this board</div>}
+                    {q && (results.length > 0 || searching) && <div className="m-check-list__label">Not on this space</div>}
                     {results.map(user => (
                         <button key={user.id} type="button" className="m-person-row" onClick={() => setInviting(user)}>
                             <Avatar name={user.full_name || user.email} src={user.avatar_url} size={38} />

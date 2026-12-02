@@ -202,7 +202,7 @@ export const WorkspaceTimeline = ({ items, columns, boards, groupsByBoard, isLoa
                             width: `${NAME_COL_WIDTH}px`, flexShrink: 0, boxSizing: 'border-box',
                             borderRight: '1px solid var(--card-border)', padding: '12px 16px', fontWeight: 600, fontSize: '13px', color: 'hsl(var(--color-text-primary))'
                         }}>
-                            Item Name
+                            Task Name
                         </div>
                         {timeGrid.map(unit => {
                             const isCurrent = isCurrentUnit(viewType, unit);
@@ -227,7 +227,7 @@ export const WorkspaceTimeline = ({ items, columns, boards, groupsByBoard, isLoa
                         </div>
                     ) : rows.length === 0 ? (
                         <div style={{ padding: '40px 16px', textAlign: 'center', fontSize: '13px', color: 'hsl(var(--color-text-tertiary))', position: 'sticky', left: 0 }}>
-                            No scheduled items yet. An item shows here once it has a Date, Timeline or Due date.
+                            No scheduled tasks yet. A task shows here once it has a Date, Timeline or Due date.
                         </div>
                     ) : (
                         <div style={{ position: 'relative' }}>

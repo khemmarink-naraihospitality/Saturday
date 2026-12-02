@@ -29,7 +29,7 @@ export const AdminDeleteWorkspaceModal = ({ workspaceTitle, onCancel, onConfirm 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid #e2e8f0' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <AlertTriangle size={20} color="#dc2626" />
-                        <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 600, color: '#0f172a' }}>Delete workspace</h3>
+                        <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 600, color: '#0f172a' }}>Delete space folder</h3>
                     </div>
                     <button onClick={onCancel} disabled={deleting} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex' }}>
                         <X size={18} />
@@ -39,7 +39,7 @@ export const AdminDeleteWorkspaceModal = ({ workspaceTitle, onCancel, onConfirm 
                 <div style={{ padding: '20px' }}>
                     <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#334155', lineHeight: 1.5 }}>
                         This will <strong>permanently delete "{workspaceTitle}"</strong> and everything inside it —
-                        all its boards, groups, items, and members. This action cannot be undone and does not go to Trash.
+                        all its spaces, task groups, tasks, and members. This action cannot be undone and does not go to Trash.
                     </p>
                     <label style={{ display: 'block', fontSize: '12px', color: '#64748b', marginBottom: '6px' }}>
                         Type <strong>{workspaceTitle}</strong> to confirm:

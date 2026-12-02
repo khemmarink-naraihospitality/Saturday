@@ -3,11 +3,14 @@ import { isNewUi } from './brand';
 import type { PaletteId } from './palettes';
 
 /**
- * The names of things, as the UI says them. Saturday's are the words the app
- * has always used, so swapping a literal for one of these leaves Saturday's
- * text exactly as it was; NHG's are the New UI's (src/lib/brand.ts). Each word
- * comes in the forms the copy needs, so a sentence keeps its own capitals:
- * `Add ${t.board}` is "Add board" or "Add space".
+ * The names of things, as the UI says them. Since 2-Dec-2026 (user: "change
+ * Board to Space, Workspace to Space Folder, Group to Task Group, Item to Task,
+ * Update to Comment" — in the Saturday theme too, the Admin Console, emails and
+ * the phone) every palette uses the NHG WorkSpace words; until then only NHG did
+ * and Saturday kept the app's old ones. Each word comes in the forms the copy
+ * needs, so a sentence keeps its own capitals: `Add ${t.board}` is "Add space".
+ * The database keeps its own names (boards, items, updates…): only what people
+ * read changes.
  */
 export interface Terms {
     Board: string; Boards: string; board: string; boards: string;
@@ -40,7 +43,11 @@ const NHG: Terms = {
     mainTable: 'Table',
 };
 
-export const termsFor = (palette: PaletteId): Terms => (isNewUi(palette) ? NHG : SATURDAY);
+// Every palette reads the same words now (2-Dec-2026); the palette argument stays
+// so callers need not change, and SATURDAY stays as the record of the old words.
+export const termsFor = (_palette?: PaletteId): Terms => NHG;
+void SATURDAY;
+void isNewUi;
 
 /** For components: re-renders when someone switches palette. */
 export const useTerms = (): Terms => useThemeStore(s => termsFor(s.palette));
@@ -66,7 +73,7 @@ const WORD_KEY: Record<string, keyof Terms> = {
  * they're written. Saturday gets the text back untouched.
  */
 export const reword = (text: string, t: Terms): string =>
-    t === SATURDAY ? text : text.replace(WORDS, word => t[WORD_KEY[word.replace('-', '')]] ?? word);
+    text.replace(WORDS, word => t[WORD_KEY[word.replace('-', '')]] ?? word);
 
 /** "1 task" / "3 tasks". */
 export const countOf = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

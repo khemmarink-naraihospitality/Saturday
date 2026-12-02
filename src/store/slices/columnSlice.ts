@@ -443,7 +443,7 @@ export const createColumnSlice: StateCreator<
             );
             const failed = results.filter(r => r.status === 'rejected').length;
             if (failed > 0) {
-                console.error(`[Columns] ${failed}/${affectedIds.size} items failed to clear a deleted option`);
+                console.error(`[Columns] ${failed}/${affectedIds.size} tasks failed to clear a deleted option`);
             }
         }
     },

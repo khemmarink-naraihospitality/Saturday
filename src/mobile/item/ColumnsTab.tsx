@@ -49,7 +49,7 @@ export const ColumnsTab = ({ board, item, canEdit, people, groupColor }: {
 
     return (
         <div className="m-props">
-            {columns.length === 0 && <div className="m-empty">This board has no columns yet.</div>}
+            {columns.length === 0 && <div className="m-empty">This space has no columns yet.</div>}
             {columns.length > 0 && (
                 <div className="m-props__card">
                     {columns.map(column => {

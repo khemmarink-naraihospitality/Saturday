@@ -36,7 +36,7 @@ export const DashboardScreen = () => {
                 >
                     <span style={{ minWidth: 0 }}>
                         <span className="m-dash-title__sub" style={{ display: 'block' }}>Dashboard</span>
-                        <span className="m-header__title" style={{ display: 'block' }}>{workspace?.title || 'Choose a workspace'}</span>
+                        <span className="m-header__title" style={{ display: 'block' }}>{workspace?.title || 'Choose a space folder'}</span>
                     </span>
                     <ChevronDown size={22} style={{ flexShrink: 0, marginTop: 14 }} />
                 </button>

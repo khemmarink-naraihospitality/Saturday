@@ -16,7 +16,6 @@ import { VIEW_OPTIONS } from './views';
 import { StackedRowsIcon } from './icons';
 
 import { useTerms } from '../../lib/terms';
-import { useNewUi } from '../../lib/brand';
 // The other views are the desktop components, fetched only when picked.
 const TimelineView = lazy(() => import('../../components/table/TimelineView').then(m => ({ default: m.TimelineView })));
 const KanbanView = lazy(() => import('../../components/kanban/KanbanView').then(m => ({ default: m.KanbanView })));
@@ -31,7 +30,6 @@ const AISummaryView = lazy(() => import('../../components/board/AISummaryView').
  */
 export const BoardScreen = ({ boardId }: { boardId: string }) => {
     const t = useTerms();
-    const newUi = useNewUi();
     const board = useBoardStore(state => state.boards.find(b => b.id === boardId));
     const loadBoardData = useBoardStore(state => state.loadBoardData);
     const toggleFavorite = useBoardStore(state => state.toggleFavorite);
@@ -96,7 +94,7 @@ export const BoardScreen = ({ boardId }: { boardId: string }) => {
     }
 
     const viewId = board.activeViewId || 'main_table';
-    const viewLabel = viewId === 'main_table' && newUi ? t.mainTable : VIEW_OPTIONS.find(v => v.id === viewId)?.label || 'Main Table';
+    const viewLabel = viewId === 'main_table' ? t.mainTable : VIEW_OPTIONS.find(v => v.id === viewId)?.label || t.mainTable;
 
     let body;
     if (!board.isDataLoaded) {
@@ -143,7 +141,7 @@ export const BoardScreen = ({ boardId }: { boardId: string }) => {
                     <Star size={20} strokeWidth={1.8} color={board.isFavorite ? '#ffcb00' : undefined} fill={board.isFavorite ? '#ffcb00' : 'none'} />
                 </IconButton>
                 {canEdit && (
-                    <IconButton label={`New ${newUi && (!board.itemColumnTitle || board.itemColumnTitle === 'Item') ? t.item : board.itemColumnTitle || 'item'}`} variant="accent" size={36} onClick={() => setSheet('new')}>
+                    <IconButton label={`New ${!board.itemColumnTitle || board.itemColumnTitle === 'Item' ? t.item : board.itemColumnTitle}`} variant="accent" size={36} onClick={() => setSheet('new')}>
                         <Plus size={21} strokeWidth={2} />
                     </IconButton>
                 )}

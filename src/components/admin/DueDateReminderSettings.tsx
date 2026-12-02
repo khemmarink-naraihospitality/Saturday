@@ -148,8 +148,8 @@ export const DueDateReminderSettings = () => {
                 </div>
 
                 <p style={{ fontSize: '14px', color: '#64748b', marginBottom: '12px', lineHeight: '1.5' }}>
-                    Everyone assigned to an item gets notified when its "Due Date" column value lands on one of
-                    these day counts before the deadline. Use 0 for "due today". Applies to every board.
+                    Everyone assigned to a task gets notified when its "Due Date" column value lands on one of
+                    these day counts before the deadline. Use 0 for "due today". Applies to every space.
                     Each reminder sends both an in-app notification and an email.
                 </p>
 

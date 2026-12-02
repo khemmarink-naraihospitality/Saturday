@@ -113,7 +113,7 @@ export const createMemberSlice: StateCreator<
         const inviterName = inviterProfile?.full_name || 'A Team Member';
 
         const { data: boardData } = await supabase.from('boards').select('workspace_id, title').eq('id', boardId).single();
-        const boardName = boardData?.title || 'Board';
+        const boardName = boardData?.title || 'Space';
 
         const { data: foundUser } = await supabase.from('profiles').select('id, full_name').eq('email', email).single();
         if (foundUser) {
@@ -154,16 +154,16 @@ export const createMemberSlice: StateCreator<
             });
 
             if (fnError) {
-                console.error('Access Granted Email Error (Board):', fnError);
+                console.error('Access Granted Email Error (Space):', fnError);
             }
 
             // Send in-app notification without accept action
             await get().createNotification(
                 foundUser.id,
                 'access_granted',
-                `You have been added to board`,
+                `You have been added to space`,
                 boardId,
-                { role, boardName: boardData?.title || 'Board', workspaceName: workspaceTitle, board_id: boardId }
+                { role, boardName: boardData?.title || 'Space', workspaceName: workspaceTitle, board_id: boardId }
             );
         } else {
             const workspaceTitle = get().workspaces.find(w => w.id === boardData?.workspace_id)?.title || 'NHG Saturday';

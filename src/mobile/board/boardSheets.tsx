@@ -64,7 +64,7 @@ export const BoardActionsSheet = ({ open, onClose, boardId, allCollapsed, onTogg
                     label="Refresh"
                     onClick={() => run(() => {
                         void loadBoardData(boardId, false, true);
-                        mobileToast('Board refreshed');
+                        mobileToast('Space refreshed');
                     })}
                 />
                 <SheetAction icon={<Monitor size={20} />} label="Desktop site" onClick={() => run(() => setLayoutOverride('desktop'))} />
@@ -176,7 +176,7 @@ export const PersonFilterSheet = ({ open, onClose, boardId }: { open: boolean; o
             headerRight={current ? <TextButton onClick={() => choose(null)}>Clear</TextButton> : undefined}
         >
             <div style={{ padding: '4px 20px 24px' }}>
-                <div style={{ fontSize: 13, color: 'hsl(var(--m-text-3))', padding: '8px 0' }}>Items assigned in “{column.title}”</div>
+                <div style={{ fontSize: 13, color: 'hsl(var(--m-text-3))', padding: '8px 0' }}>Tasks assigned in “{column.title}”</div>
                 {list.map(person => {
                     const selected = person.id === current;
                     return (
@@ -190,7 +190,7 @@ export const PersonFilterSheet = ({ open, onClose, boardId }: { open: boolean; o
                         </button>
                     );
                 })}
-                {list.length === 0 && <div className="m-empty">No one has been added to this board.</div>}
+                {list.length === 0 && <div className="m-empty">No one has been added to this space.</div>}
             </div>
         </BottomSheet>
     );
@@ -240,7 +240,7 @@ export const FilterSheet = ({ open, onClose, boardId }: { open: boolean; onClose
             <div style={{ padding: '4px 20px 28px', display: 'flex', flexDirection: 'column', gap: 20 }}>
                 {(board?.groups?.length || 0) > 0 && (
                     <section>
-                        <div className="m-board-filter-title">Group</div>
+                        <div className="m-board-filter-title">Task Group</div>
                         <div className="m-board-chips">
                             {board!.groups.map(group => (
                                 <Chip key={group.id} columnId="__group__" value={group.id} label={group.title} color={group.color} />
@@ -266,7 +266,7 @@ export const FilterSheet = ({ open, onClose, boardId }: { open: boolean; onClose
                     </section>
                 ))}
                 {filterable.length === 0 && (board?.groups?.length || 0) === 0 && (
-                    <div className="m-empty">There is nothing on this board to filter by.</div>
+                    <div className="m-empty">There is nothing on this space to filter by.</div>
                 )}
             </div>
         </BottomSheet>

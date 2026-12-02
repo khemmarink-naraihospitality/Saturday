@@ -28,9 +28,9 @@ export const refName = (column: Column, siblings: Column[]): string => {
 
 /** {Name} unless a real column is called that, then {Item name}. */
 export const nameRefName = (siblings: Column[]): string =>
-    siblings.some(c => same(clean(c.title), 'Name')) ? 'Item name' : 'Name';
+    siblings.some(c => same(clean(c.title), 'Name')) ? 'Task name' : 'Name';
 
-const NAME_ALIASES = ['name', 'item name', 'item', 'task', 'task name', 'item title'];
+const NAME_ALIASES = ['name', 'item name', 'item', 'task', 'task name', 'item title', 'task title'];
 
 /** The text a stored reference reads as, braces included. */
 export const refText = (id: string, part: string | undefined, siblings: Column[]): string => {

@@ -116,7 +116,7 @@ export const workspaceRole = ({ workspace, userId, userWorkspaceRoles }: Workspa
 
 const isSystemAdmin = (systemRole?: string) => systemRole === 'super_admin' || systemRole === 'it_admin';
 
-/** Same rule as the sidebar's "Add board": owner, admin or member (and system admins). */
+/** Same rule as the sidebar's "Add space": owner, admin or member (and system admins). */
 export const canCreateBoardIn = (input: WorkspaceRoleInput): boolean => {
     if (!input.workspace) return false;
     if (isSystemAdmin(input.systemRole)) return true;

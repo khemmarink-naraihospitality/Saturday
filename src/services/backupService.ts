@@ -56,8 +56,8 @@ export const backupService = {
             URL.revokeObjectURL(url);
 
         } catch (error) {
-            console.error('Export Board Failed:', error);
-            alert('Failed to export board');
+            console.error('Export Space Failed:', error);
+            alert('Failed to export space');
         }
     },
 
@@ -224,7 +224,7 @@ export const backupService = {
 
             // 1. Fetch Data
             const { data: board, error: boardError } = await supabase.from('boards').select('title, description').eq('id', boardId).single();
-            if (boardError) throw new Error('Failed to fetch board: ' + boardError.message);
+            if (boardError) throw new Error('Failed to fetch space: ' + boardError.message);
 
             const { data: columns, error: colsError } = await fetchAllRows((from, to) => supabase.from('columns').select('*').eq('board_id', boardId).eq('is_archived', false).order('order').order('id').range(from, to));
             if (colsError) throw new Error('Failed to fetch columns: ' + colsError.message);
@@ -232,11 +232,11 @@ export const backupService = {
             // Fetch items ordered by their position so groups/sub-items stay in board order
             // What is on the board: nothing that waits in the Trash
             const { data: items, error: itemsError } = await fetchAllRows((from, to) => supabase.from('items').select('*').eq('board_id', boardId).eq('is_archived', false).order('order', { ascending: true }).order('created_at', { ascending: true }).order('id').range(from, to));
-            if (itemsError) throw new Error('Failed to fetch items: ' + itemsError.message);
-            if (!columns || !items) throw new Error('Failed to fetch the board');
+            if (itemsError) throw new Error('Failed to fetch tasks: ' + itemsError.message);
+            if (!columns || !items) throw new Error('Failed to fetch the space');
 
             const { data: groups, error: groupsError } = await supabase.from('groups').select('id, title, order').eq('board_id', boardId).eq('is_archived', false).order('order');
-            if (groupsError) throw new Error('Failed to fetch groups: ' + groupsError.message);
+            if (groupsError) throw new Error('Failed to fetch task groups: ' + groupsError.message);
 
             // Fetch profiles for name mapping
             const { data: profiles } = await supabase.from('profiles').select('id, full_name, email');
@@ -457,7 +457,7 @@ export const backupService = {
 
                 // Board sheet
                 const aoa: any[][] = [];
-                aoa.push([board?.title || 'Untitled Board']);
+                aoa.push([board?.title || 'Untitled Space']);
                 // The Import parser misreads a short single-cell description row as a
                 // bogus group ("hasNoDescription" heuristic). A trailing zero-width
                 // space keeps the row at 2 cells so it's correctly skipped as the
@@ -510,15 +510,15 @@ export const backupService = {
                 });
 
                 const sanitizeSheetName = (name: string): string => {
-                    let s = (name || 'Board').replace(/[\\/?*[\]:]/g, '_').trim();
-                    if (!s) s = 'Board';
+                    let s = (name || 'Space').replace(/[\\/?*[\]:]/g, '_').trim();
+                    if (!s) s = 'Space';
                     return s.length > 31 ? s.slice(0, 31) : s;
                 };
 
                 const XLSX = await import('xlsx');
                 const wb = XLSX.utils.book_new();
                 const ws = XLSX.utils.aoa_to_sheet(aoa);
-                XLSX.utils.book_append_sheet(wb, ws, sanitizeSheetName(board?.title || 'Board'));
+                XLSX.utils.book_append_sheet(wb, ws, sanitizeSheetName(board?.title || 'Space'));
 
                 if (updatesAoa.length > 1) {
                     const wsUpdates = XLSX.utils.aoa_to_sheet(updatesAoa);
@@ -547,7 +547,7 @@ export const backupService = {
             const aoa: any[][] = [headers];
 
             items.forEach((item: any) => {
-                const groupName = groupMap.get(item.group_id) || 'Unknown Group';
+                const groupName = groupMap.get(item.group_id) || 'Unknown Task Group';
                 const subGroup = item.parent_id ? (parentGroup.get(item.parent_id) || item.group_id) : null;
                 const rowColumns: (any | null)[] = item.parent_id
                     ? [...csvItemColumns.map(() => null), ...csvSubColumns.map(k => columns.find((c: any) =>

@@ -124,7 +124,7 @@ export const AdminWorkspaceMembersModal = ({ workspaceId, workspaceTitle, ownerI
                         fontSize: '14px',
                         borderBottom: '1px solid hsl(var(--color-border))'
                     }}>
-                        Workspace Members ({members.length})
+                        Space Folder Members ({members.length})
                     </div>
 
                     {isLoading ? (

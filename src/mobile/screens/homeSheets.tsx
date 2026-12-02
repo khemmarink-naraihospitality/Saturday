@@ -68,7 +68,7 @@ export const SearchSheet = ({ open, onClose }: { open: boolean; onClose: () => v
 
             {workspaceResults.length > 0 && (
                 <>
-                    <div className="m-section-label">Workspaces</div>
+                    <div className="m-section-label">Space Folders</div>
                     <div style={{ padding: '0 20px' }}>
                         {workspaceResults.map(w => (
                             <WorkspaceRow
@@ -82,7 +82,7 @@ export const SearchSheet = ({ open, onClose }: { open: boolean; onClose: () => v
                 </>
             )}
 
-            <div className="m-section-label">{q ? 'Boards' : 'Recently visited'}</div>
+            <div className="m-section-label">{q ? 'Spaces' : 'Recently visited'}</div>
             <div style={{ padding: '0 20px 24px' }}>
                 {boardResults.map(board => (
                     <BoardRow
@@ -94,7 +94,7 @@ export const SearchSheet = ({ open, onClose }: { open: boolean; onClose: () => v
                     />
                 ))}
                 {boardResults.length === 0 && workspaceResults.length === 0 && (
-                    <div className="m-empty">{q ? `Nothing matches “${query.trim()}”.` : 'Boards you open show up here.'}</div>
+                    <div className="m-empty">{q ? `Nothing matches “${query.trim()}”.` : 'Spaces you open show up here.'}</div>
                 )}
             </div>
         </BottomSheet>

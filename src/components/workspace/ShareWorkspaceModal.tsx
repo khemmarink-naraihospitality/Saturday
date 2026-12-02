@@ -172,7 +172,7 @@ export const ShareWorkspaceModal = ({ workspaceId, onClose }: ShareWorkspaceModa
                                 Transfer ownership to {pendingTransfer.name}?
                             </div>
                             <div style={{ fontSize: '13px', color: 'hsl(var(--color-text-secondary))', marginBottom: '12px' }}>
-                                You will become a Workspace - Member and lose owner permissions for "{workspace?.title}".
+                                You will become a Space Folder - Member and lose owner permissions for "{workspace?.title}".
                             </div>
                             <div style={{ display: 'flex', gap: '8px' }}>
                                 <button

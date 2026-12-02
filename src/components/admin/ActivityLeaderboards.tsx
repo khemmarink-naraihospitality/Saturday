@@ -76,14 +76,14 @@ export const ActivityLeaderboards = () => {
 
     return (
         <div style={{ marginTop: '24px' }}>
-            <Section title="Trending boards" subtitle={`in the last ${WEEKS} weeks`} count={boards.length}>
+            <Section title="Trending spaces" subtitle={`in the last ${WEEKS} weeks`} count={boards.length}>
                 <table style={tableStyle}>
                     <thead>
                         <tr style={headRowStyle}>
                             <th style={{ ...thStyle, width: '48px' }} />
-                            <th style={thStyle}>Board</th>
-                            <th style={{ ...thStyle, ...numHeadStyle }}>Items created</th>
-                            <th style={{ ...thStyle, ...numHeadStyle }}>Updates posted</th>
+                            <th style={thStyle}>Space</th>
+                            <th style={{ ...thStyle, ...numHeadStyle }}>Tasks created</th>
+                            <th style={{ ...thStyle, ...numHeadStyle }}>Comments posted</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -103,11 +103,11 @@ export const ActivityLeaderboards = () => {
                 </table>
             </Section>
 
-            <Section title="Top creators" subtitle={`items created in the last ${WEEKS} weeks`} count={creators.length}>
+            <Section title="Top creators" subtitle={`tasks created in the last ${WEEKS} weeks`} count={creators.length}>
                 <PeopleTable people={creators} weekLabels={weekLabels} loading={loading} />
             </Section>
 
-            <Section title="Top communicators" subtitle={`updates posted in the last ${WEEKS} weeks`} count={communicators.length}>
+            <Section title="Top communicators" subtitle={`comments posted in the last ${WEEKS} weeks`} count={communicators.length}>
                 <PeopleTable people={communicators} weekLabels={weekLabels} loading={loading} />
             </Section>
         </div>

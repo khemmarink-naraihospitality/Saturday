@@ -23,7 +23,6 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { supabase } from '../lib/supabase';
-import { useNewUi } from '../lib/brand';
 import { useTerms } from '../lib/terms';
 import { WorkspaceTimeline } from '../components/dashboard/WorkspaceTimeline';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -669,9 +668,9 @@ const BoardGroupFilter = ({ boards, groupsByBoard, value, onChange, isOpen, onTo
         const entries = Object.entries(value);
         if (entries.length > 1) return `${entries.length} ${t.boards}`;
         const [boardId, groups] = entries[0];
-        const boardTitle = boards.find(b => b.id === boardId)?.title ?? '1 board';
+        const boardTitle = boards.find(b => b.id === boardId)?.title ?? '1 space';
         if (groups === null) return boardTitle;
-        if (groups.length === 1) return groupsByBoard.get(boardId)?.find(g => g.id === groups[0])?.title ?? `${boardTitle} · 1 group`;
+        if (groups.length === 1) return groupsByBoard.get(boardId)?.find(g => g.id === groups[0])?.title ?? `${boardTitle} · 1 task group`;
         return `${boardTitle} · ${groups.length} ${t.groups}`;
     })();
 
@@ -877,7 +876,6 @@ const parseStoredLayout = (raw: string | null): DashboardLayout => {
 
 export const WorkspaceDashboardPage = () => {
     const t = useTerms();
-    const newUi = useNewUi();
     const activeWorkspaceId = useBoardStore(state => state.activeWorkspaceId);
     const workspaces = useBoardStore(state => state.workspaces);
     const allBoards = useBoardStore(state => state.boards);
@@ -1202,7 +1200,7 @@ export const WorkspaceDashboardPage = () => {
                     }
                 }
             } catch (err) {
-                console.error("Failed to fetch workspace summary data:", err);
+                console.error("Failed to fetch space folder summary data:", err);
             }
         }
 
@@ -1238,7 +1236,7 @@ export const WorkspaceDashboardPage = () => {
 
             if (cancelled) return;
             if (error) {
-                console.error('Dashboard: failed to load workspace activity', error);
+                console.error('Dashboard: failed to load space folder activity', error);
             } else {
                 setRecentLogs((data || []).map((row: any) => ({
                     ...row,
@@ -1816,7 +1814,7 @@ export const WorkspaceDashboardPage = () => {
                 return (
                     <div className="card-surface dash-widget" style={{ display: 'flex', flexDirection: 'column' }}>
                         <div className="dash-widget__head widget-header-with-space">
-                            <h3 className="dash-widget__title">{newUi ? `${t.Board} Activity` : 'Board Updates'}</h3>
+                            <h3 className="dash-widget__title">{`${t.Board} Activity`}</h3>
                             <span className="dash-widget__icon" aria-hidden="true"><Clock size={16} /></span>
                         </div>
                         {/* Capped and scrolled rather than left to grow: grid rows size to
@@ -1829,7 +1827,7 @@ export const WorkspaceDashboardPage = () => {
                                 </div>
                             ) : recentLogs.length === 0 ? (
                                 <div style={{ padding: '24px 0', textAlign: 'center', fontSize: '13px', color: 'hsl(var(--color-text-tertiary))' }}>
-                                    No activity in this workspace yet.
+                                    No activity in this space folder yet.
                                 </div>
                             ) : (
                                 recentLogs.map(log => (
@@ -1852,7 +1850,7 @@ export const WorkspaceDashboardPage = () => {
     return (
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', backgroundColor: 'hsl(var(--color-bg-base, #f8fafc))' }}>
             
-            {/* No page heading here: the top bar already shows "{workspace} Dashboard",
+            {/* No page heading here: the top bar already shows "{space folder} Dashboard",
                 so repeating it above the widgets only pushed them down. */}
 
             {/* Content Scrollable Area with DnD Context */}

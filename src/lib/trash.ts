@@ -126,7 +126,7 @@ export const locationParts = (e: TrashEntry): LocationPart[] => {
 /* --------------------------------------------------------------- restore */
 
 export interface Restored {
-    /** What came back with it because it sat inside them, e.g. `Group “Q4”`. */
+    /** What came back with it because it sat inside them, e.g. `Task Group “Q4”`. */
     alsoRestored: { kind: TrashKind; id: string; title: string }[];
     /** For an update: its id, so Open can take you to it. */
     updateId?: string;
@@ -171,7 +171,7 @@ const restoreFolderChain = async (folderId: string | null, also: Restored['alsoR
 const restoreBoardChain = async (e: TrashEntry, also: Restored['alsoRestored']) => {
     if (e.folderTrashed) await restoreFolderChain(e.folderId, also);
     if (e.boardTrashed && e.boardId) {
-        await unarchive('boards', e.boardId, `the board “${e.boardTitle}”`);
+        await unarchive('boards', e.boardId, `the space “${e.boardTitle}”`);
         also.push({ kind: 'board', id: e.boardId, title: e.boardTitle || '' });
     }
 };
@@ -193,7 +193,7 @@ const restoreUpdate = async (e: TrashEntry): Promise<string> => {
     const { data: item, error: readError } = await supabase.from('items').select('updates').eq('id', row.item_id).single();
     if (readError || !item) {
         await putBackInTrash();
-        throw new RestoreError('Could not read the item the update belongs to.');
+        throw new RestoreError('Could not read the task the update belongs to.');
     }
     const current: Comment[] = Array.isArray(item.updates) ? item.updates : [];
     const have = new Set(current.map(u => u.id));

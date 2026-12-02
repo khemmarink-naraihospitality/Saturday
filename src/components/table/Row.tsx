@@ -255,7 +255,7 @@ export const Row = React.memo(({
                             useBoardStore.getState().setActiveItem(item.id);
                         });
                     }}
-                    title={newUi ? 'Open comments' : 'Open Updates'}
+                    title={'Open comments'}
                     style={{
                         cursor: 'pointer',
                         display: 'flex',

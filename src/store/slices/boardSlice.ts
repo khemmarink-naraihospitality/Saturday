@@ -418,7 +418,7 @@ export const createBoardSlice: StateCreator<
             .single();
 
         if (error || !data) {
-            console.error('Failed to load comments for item', itemId, error);
+            console.error('Failed to load comments for task', itemId, error);
             return false;
         }
 
@@ -522,7 +522,7 @@ export const createBoardSlice: StateCreator<
             // Not swallowed: an item left unhydrated shows its comments only when
             // something asks for them again, so name the ones that were missed.
             if (failed.length > 0) {
-                console.error('Comment bodies: items not loaded', { boardId, count: failed.length, ids: failed });
+                console.error('Comment bodies: tasks not loaded', { boardId, count: failed.length, ids: failed });
             }
         };
 
@@ -733,7 +733,7 @@ export const createBoardSlice: StateCreator<
             void hydrateUpdates().catch(err => console.error('Comment bodies: hydrate failed', err));
             autoLoadLinked();
         } catch (err) {
-            console.error('Failed to load board data', err);
+            console.error('Failed to load space data', err);
             set(state => {
                 const nextLoading = new Set(state.loadingBoardIds);
                 nextLoading.delete(boardId);
@@ -748,7 +748,7 @@ export const createBoardSlice: StateCreator<
                 return { 
                     boards: newBoards,
                     loadingBoardIds: nextLoading,
-                    error: 'Failed to load board data. Please try again.'
+                    error: 'Failed to load space data. Please try again.'
                 };
             });
         }
@@ -760,7 +760,7 @@ export const createBoardSlice: StateCreator<
 
         const boardId = uuidv4();
         const defaultGroups = [
-            { id: uuidv4(), title: 'Group Title', color: '#579bfc', order: 0 }
+            { id: uuidv4(), title: 'Task Group Title', color: '#579bfc', order: 0 }
         ];
         const statusOptions = await getDefaultStatusOptions();
         const defaultColumns: Column[] = [
@@ -1046,7 +1046,7 @@ export const createBoardSlice: StateCreator<
                 source_board_title: sourceBoard.title
             });
         } catch (err: any) {
-            console.error('[Duplicate] Failed to persist duplicated board:', err);
+            console.error('[Duplicate] Failed to persist duplicated space:', err);
             get().loadUserData(true);
         }
     },
@@ -1062,7 +1062,7 @@ export const createBoardSlice: StateCreator<
         }));
         const { error } = await supabase.from('boards').update({ workspace_id: workspaceId }).eq('id', boardId);
         if (error) {
-            console.error('[Move] Failed to move board:', error);
+            console.error('[Move] Failed to move space:', error);
             get().loadUserData(true);
             return;
         }
@@ -1127,7 +1127,7 @@ export const createBoardSlice: StateCreator<
 
     importExcelBoard: async (data) => {
         const { activeWorkspaceId, boards } = get();
-        if (!activeWorkspaceId) throw new Error('No active workspace');
+        if (!activeWorkspaceId) throw new Error('No active space folder');
 
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) throw new Error('Not authenticated');
@@ -1146,7 +1146,7 @@ export const createBoardSlice: StateCreator<
             description: data.description || null,
             order: boards.length
         });
-        if (boardErr) throw new Error(`Board creation failed: ${boardErr.message}`);
+        if (boardErr) throw new Error(`Space creation failed: ${boardErr.message}`);
 
         // 2. Add current user as owner
         await supabase.from('board_members').insert({ board_id: boardId, user_id: user.id, role: 'owner' });
@@ -1252,7 +1252,7 @@ export const createBoardSlice: StateCreator<
         // Insert groups, then columns (a sub-item column references its group), then items
         if (dbGroups.length > 0) {
             const { error: gErr } = await supabase.from('groups').insert(dbGroups);
-            if (gErr) throw new Error(`Groups creation failed: ${gErr.message}`);
+            if (gErr) throw new Error(`Task Groups creation failed: ${gErr.message}`);
         }
         if (split.columns.length > 0) {
             const { error: cErr } = await supabase.from('columns').insert(split.columns);
@@ -1260,7 +1260,7 @@ export const createBoardSlice: StateCreator<
         }
         if (split.items.length > 0) {
             const { error: iErr } = await supabase.from('items').insert(split.items);
-            if (iErr) throw new Error(`Items creation failed: ${iErr.message}`);
+            if (iErr) throw new Error(`Tasks creation failed: ${iErr.message}`);
         }
 
         // 6. Reload board list and navigate to the new board

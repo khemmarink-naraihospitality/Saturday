@@ -168,7 +168,7 @@ export const ShareBoardModal = ({ boardId, onClose }: ShareBoardModalProps) => {
                         fontSize: '14px',
                         borderBottom: '1px solid hsl(var(--color-border))'
                     }}>
-                        Board Members ({members.length})
+                        Space Members ({members.length})
                     </div>
 
                     {isLoading ? (

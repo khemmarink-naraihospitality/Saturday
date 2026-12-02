@@ -245,7 +245,7 @@ export const UpdatesTab = ({ item, people, onCompose, expandedThreads, onToggleT
                 </div>
             )}
 
-            <BottomSheet open={!!menuFor} onClose={() => setMenuFor(null)} title={menuFor?.contentType === 'Reply' || menuFor?.parentId ? 'Reply' : 'Update'}>
+            <BottomSheet open={!!menuFor} onClose={() => setMenuFor(null)} title={menuFor?.contentType === 'Reply' || menuFor?.parentId ? 'Reply' : 'Comment'}>
                 <div style={{ padding: '6px 0 16px' }}>
                     {menuFor && isMine(menuFor, me) && (
                         <button type="button" className="m-action" onClick={() => { const u = menuFor; setMenuFor(null); onCompose({ kind: 'edit', update: u }); }}>

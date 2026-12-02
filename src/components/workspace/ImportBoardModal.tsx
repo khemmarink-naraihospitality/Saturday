@@ -772,7 +772,7 @@ export const ImportBoardModal: React.FC<ImportBoardModalProps> = ({ onClose }) =
                         // 2.5 "Try it free" marker row = definitive first-group row (overrides color/fallback detection)
                         if (tryFreeRowIdx !== -1 && rIdx === tryFreeRowIdx) {
                             const groupColor = coloredGroupRows.get(rIdx) || palette[groupCount % palette.length];
-                            currentGroup = { title: groupNameCandidate || 'Group 1', color: groupColor, items: [] };
+                            currentGroup = { title: groupNameCandidate || 'Task Group 1', color: groupColor, items: [] };
                             groups.push(currentGroup);
                             groupCount++;
                             currentMainItem = null;
@@ -1266,7 +1266,7 @@ export const ImportBoardModal: React.FC<ImportBoardModalProps> = ({ onClose }) =
                             Import Successful!
                         </h3>
                         <p style={{ color: '#6b7280', fontSize: '15px', margin: 0, lineHeight: '1.5' }}>
-                            Successfully imported <strong style={{ color: '#111827' }}>{importResults?.boards} board{(importResults?.boards || 0) > 1 ? 's' : ''}</strong> with <strong style={{ color: '#111827' }}>{importResults?.items} item{(importResults?.items || 0) > 1 ? 's' : ''}</strong> and <strong style={{ color: '#111827' }}>{importResults?.updates} update{(importResults?.updates || 0) !== 1 ? 's' : ''}</strong>.
+                            Successfully imported <strong style={{ color: '#111827' }}>{importResults?.boards} space{(importResults?.boards || 0) > 1 ? 's' : ''}</strong> with <strong style={{ color: '#111827' }}>{importResults?.items} task{(importResults?.items || 0) > 1 ? 's' : ''}</strong> and <strong style={{ color: '#111827' }}>{importResults?.updates} comment{(importResults?.updates || 0) !== 1 ? 's' : ''}</strong>.
                         </p>
                     </div>
                     <div style={{
@@ -1461,7 +1461,7 @@ export const ImportBoardModal: React.FC<ImportBoardModalProps> = ({ onClose }) =
                                                         <div style={{ flex: 1 }}>
                                                             <div style={{ fontSize: '14px', fontWeight: 600, color: '#1e293b', marginBottom: '2px' }}>{sheet.title}</div>
                                                             <div style={{ fontSize: '11px', color: '#64748b' }}>File: {sheet.fileName}</div>
-                                                            <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>{sheet.groups.reduce((acc: number, g: any) => acc + g.items.length, 0)} Items found</div>
+                                                            <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>{sheet.groups.reduce((acc: number, g: any) => acc + g.items.length, 0)} Tasks found</div>
                                                         </div>
                                                     </div>
                                                 ))}

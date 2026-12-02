@@ -86,7 +86,7 @@ export const SidebarDashboard = () => {
 
     return (
         // No "Dashboard" heading over the lists (user request 17-Nov-2026)
-        <nav className="nhg-dash" aria-label="Your boards">
+        <nav className="nhg-dash" aria-label="Your spaces">
             {SECTIONS.map(({ id, Icon, label, empty }) => {
                 const list = lists[id];
                 const isOpen = open.includes(id);

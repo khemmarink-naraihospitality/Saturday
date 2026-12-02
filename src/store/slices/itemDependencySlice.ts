@@ -72,25 +72,25 @@ export const createItemDependencySlice: StateCreator<
 
     addItemDependency: async (predecessorItemId, successorItemId, type = 'FS') => {
         const { activeBoardId, itemDependencies } = get();
-        if (!activeBoardId) return { success: false, error: reword('No board open', terms()) };
+        if (!activeBoardId) return { success: false, error: reword('No space open', terms()) };
 
         const board = get().boards.find(b => b.id === activeBoardId);
-        if (!board) return { success: false, error: reword('No board open', terms()) };
+        if (!board) return { success: false, error: reword('No space open', terms()) };
 
         if (predecessorItemId === successorItemId) {
-            return { success: false, error: reword("An item can't depend on itself", terms()) };
+            return { success: false, error: reword("A task can't depend on itself", terms()) };
         }
 
         const predecessor = board.items.find(i => i.id === predecessorItemId);
         const successor = board.items.find(i => i.id === successorItemId);
         if (!predecessor || !successor) {
-            return { success: false, error: reword('Both items must be on this board', terms()) };
+            return { success: false, error: reword('Both tasks must be on this space', terms()) };
         }
 
         const boardDeps = itemDependencies.filter(d => d.boardId === activeBoardId);
 
         if (boardDeps.some(d => d.predecessorItemId === predecessorItemId && d.successorItemId === successorItemId)) {
-            return { success: false, error: reword('These items are already linked', terms()) };
+            return { success: false, error: reword('These tasks are already linked', terms()) };
         }
 
         if (wouldCreateCycle(boardDeps, predecessorItemId, successorItemId)) {
@@ -159,22 +159,22 @@ export const createItemDependencySlice: StateCreator<
 
     updateItemDependency: async (dependencyId, predecessorItemId, successorItemId) => {
         const { activeBoardId, itemDependencies } = get();
-        if (!activeBoardId) return { success: false, error: reword('No board open', terms()) };
+        if (!activeBoardId) return { success: false, error: reword('No space open', terms()) };
 
         const existingDep = itemDependencies.find(d => d.id === dependencyId);
         if (!existingDep) return { success: false, error: 'This dependency no longer exists' };
 
         const board = get().boards.find(b => b.id === activeBoardId);
-        if (!board) return { success: false, error: reword('No board open', terms()) };
+        if (!board) return { success: false, error: reword('No space open', terms()) };
 
         if (predecessorItemId === successorItemId) {
-            return { success: false, error: reword("An item can't depend on itself", terms()) };
+            return { success: false, error: reword("A task can't depend on itself", terms()) };
         }
 
         const predecessor = board.items.find(i => i.id === predecessorItemId);
         const successor = board.items.find(i => i.id === successorItemId);
         if (!predecessor || !successor) {
-            return { success: false, error: reword('Both items must be on this board', terms()) };
+            return { success: false, error: reword('Both tasks must be on this space', terms()) };
         }
 
         // Check against the graph as it would look with this edge already
@@ -182,7 +182,7 @@ export const createItemDependencySlice: StateCreator<
         const otherDeps = itemDependencies.filter(d => d.boardId === activeBoardId && d.id !== dependencyId);
 
         if (otherDeps.some(d => d.predecessorItemId === predecessorItemId && d.successorItemId === successorItemId)) {
-            return { success: false, error: reword('These items are already linked', terms()) };
+            return { success: false, error: reword('These tasks are already linked', terms()) };
         }
 
         if (wouldCreateCycle(otherDeps, predecessorItemId, successorItemId)) {

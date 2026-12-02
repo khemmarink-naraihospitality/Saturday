@@ -1202,7 +1202,7 @@ export const UserTable = () => {
                                 <p style={{ fontSize: '11px', color: '#94a3b8', margin: 0 }}>
                                     {editProfileModal.isActive
                                         ? 'Can sign in and appears in member lists, person columns and @mentions.'
-                                        : 'Blocked from signing in and hidden from every workspace, board and person column. Nothing is deleted — switching back to Active restores them.'}
+                                        : 'Blocked from signing in and hidden from every space folder, space and person column. Nothing is deleted — switching back to Active restores them.'}
                                 </p>
                             </div>
                         </div>
@@ -1278,11 +1278,11 @@ export const UserTable = () => {
                         <p style={{ margin: '0 0 16px 0', fontSize: '14px', color: '#64748b', lineHeight: 1.5 }}>
                             <strong>{transferModal.userName}</strong> still owns{' '}
                             {transferModal.workspaces > 0 && (
-                                <strong>{transferModal.workspaces} workspace{transferModal.workspaces === 1 ? '' : 's'}</strong>
+                                <strong>{transferModal.workspaces} space folder{transferModal.workspaces === 1 ? '' : 's'}</strong>
                             )}
                             {transferModal.workspaces > 0 && transferModal.boards > 0 && ' and '}
                             {transferModal.boards > 0 && (
-                                <strong>{transferModal.boards} board{transferModal.boards === 1 ? '' : 's'}</strong>
+                                <strong>{transferModal.boards} space{transferModal.boards === 1 ? '' : 's'}</strong>
                             )}
                             . Pick someone active to receive all of it — everything moves to them at once, then
                             the account can be deleted.
@@ -1419,7 +1419,7 @@ export const UserTable = () => {
                         </h3>
                         <p style={{ margin: '0 0 20px 0', fontSize: '14px', color: '#64748b' }}>
                             Are you sure you want to delete this account? This cannot be undone. They own no
-                            workspaces or boards, so nothing else is affected — only their sign-in and profile
+                            space folders or spaces, so nothing else is affected — only their sign-in and profile
                             are removed.
                         </p>
                         <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>

@@ -63,7 +63,7 @@ export const createWorkspaceSlice: StateCreator<
             // 1. Create Workspace
             const { error: wsError } = await supabase.from('workspaces').insert({ id: newWsId, title, owner_id: user.id, order });
             if (wsError) {
-                console.error('[AddWorkspace] Failed to create workspace row:', wsError);
+                console.error('[AddWorkspace] Failed to create space folder row:', wsError);
                 throw wsError;
             }
 
@@ -109,7 +109,7 @@ export const createWorkspaceSlice: StateCreator<
             const newBoard: Board = {
                 id: boardId,
                 workspaceId: newWsId,
-                title: 'Starting Board',
+                title: 'Starting Space',
                 columns: defaultColumns,
                 groups: defaultGroups.map(g => ({ ...g, items: [newItem] })),
                 items: [newItem],
@@ -124,15 +124,15 @@ export const createWorkspaceSlice: StateCreator<
             }));
 
             // 2. Create Board
-            const { error: brdError } = await supabase.from('boards').insert({ id: boardId, workspace_id: newWsId, title: 'Starting Board', order: 0 });
+            const { error: brdError } = await supabase.from('boards').insert({ id: boardId, workspace_id: newWsId, title: 'Starting Space', order: 0 });
             if (brdError) {
-                console.error('[AddWorkspace] Failed to create default board:', brdError);
+                console.error('[AddWorkspace] Failed to create default space:', brdError);
                 throw brdError;
             }
 
             // 3. Create Groups
             const { error: grpError } = await supabase.from('groups').insert(defaultGroups.map(g => ({ id: g.id, board_id: boardId, title: g.title, color: g.color, order: g.order })));
-            if (grpError) console.error('[AddWorkspace] Group insertion error (non-fatal for UI):', grpError);
+            if (grpError) console.error('[AddWorkspace] Task Group insertion error (non-fatal for UI):', grpError);
 
             // 4. Create Columns
             const { error: colError } = await supabase.from('columns').insert(defaultColumns.map(c => ({ id: c.id, board_id: boardId, title: c.title, type: c.type, order: c.order, width: c.width, options: c.options || [] })));
@@ -147,11 +147,11 @@ export const createWorkspaceSlice: StateCreator<
                 values: defaultValues,
                 order: 0
             });
-            if (itemError) console.error('[AddWorkspace] Item insertion error (non-fatal for UI):', itemError);
+            if (itemError) console.error('[AddWorkspace] Task insertion error (non-fatal for UI):', itemError);
 
             // 6. Create Board Member
             const { error: memError } = await supabase.from('board_members').insert({ board_id: boardId, user_id: user.id, role: 'owner' });
-            if (memError) console.error('[AddWorkspace] Board member creation error:', memError);
+            if (memError) console.error('[AddWorkspace] Space member creation error:', memError);
 
             set(state => ({
                 userWorkspaceRoles: { ...state.userWorkspaceRoles, [newWsId]: 'owner' },
@@ -192,7 +192,7 @@ export const createWorkspaceSlice: StateCreator<
             // 1. Create Workspace
             const { error: wsError } = await supabase.from('workspaces').insert({ id: newWsId, title, owner_id: user.id, order, parent_id: parentId });
             if (wsError) {
-                console.error('[AddSubWorkspace] Failed to create workspace row:', wsError);
+                console.error('[AddSubWorkspace] Failed to create space folder row:', wsError);
                 throw wsError;
             }
 
@@ -238,7 +238,7 @@ export const createWorkspaceSlice: StateCreator<
             const newBoard: Board = {
                 id: boardId,
                 workspaceId: newWsId,
-                title: 'Starting Board',
+                title: 'Starting Space',
                 columns: defaultColumns,
                 groups: defaultGroups.map(g => ({ ...g, items: [newItem] })),
                 items: [newItem],
@@ -253,15 +253,15 @@ export const createWorkspaceSlice: StateCreator<
             }));
 
             // 2. Create Board
-            const { error: brdError } = await supabase.from('boards').insert({ id: boardId, workspace_id: newWsId, title: 'Starting Board', order: 0 });
+            const { error: brdError } = await supabase.from('boards').insert({ id: boardId, workspace_id: newWsId, title: 'Starting Space', order: 0 });
             if (brdError) {
-                console.error('[AddSubWorkspace] Failed to create default board:', brdError);
+                console.error('[AddSubWorkspace] Failed to create default space:', brdError);
                 throw brdError;
             }
 
             // 3. Create Groups
             const { error: grpError } = await supabase.from('groups').insert(defaultGroups.map(g => ({ id: g.id, board_id: boardId, title: g.title, color: g.color, order: g.order })));
-            if (grpError) console.error('[AddSubWorkspace] Group insertion error (non-fatal for UI):', grpError);
+            if (grpError) console.error('[AddSubWorkspace] Task Group insertion error (non-fatal for UI):', grpError);
 
             // 4. Create Columns
             const { error: colError } = await supabase.from('columns').insert(defaultColumns.map(c => ({ id: c.id, board_id: boardId, title: c.title, type: c.type, order: c.order, width: c.width, options: c.options || [] })));
@@ -276,11 +276,11 @@ export const createWorkspaceSlice: StateCreator<
                 values: defaultValues,
                 order: 0
             });
-            if (itemError) console.error('[AddSubWorkspace] Item insertion error (non-fatal for UI):', itemError);
+            if (itemError) console.error('[AddSubWorkspace] Task insertion error (non-fatal for UI):', itemError);
 
             // 6. Create Board Member
             const { error: memError } = await supabase.from('board_members').insert({ board_id: boardId, user_id: user.id, role: 'owner' });
-            if (memError) console.error('[AddSubWorkspace] Board member creation error:', memError);
+            if (memError) console.error('[AddSubWorkspace] Space member creation error:', memError);
 
             set(state => ({
                 userWorkspaceRoles: { ...state.userWorkspaceRoles, [newWsId]: 'owner' },
@@ -315,7 +315,7 @@ export const createWorkspaceSlice: StateCreator<
         const { data, error } = await supabase.from('workspaces').update({ is_archived: true }).eq('id', id).select('id');
         if (error || !data?.length) {
             // Only a folder's owner may write it; anything else puts it back on screen.
-            console.error('Could not move the workspace to the Trash', error);
+            console.error('Could not move the space folder to the Trash', error);
             get().loadUserData(true);
             return;
         }
@@ -373,7 +373,7 @@ export const createWorkspaceSlice: StateCreator<
         });
 
         if (error) {
-            alert(`Failed to duplicate workspace: ${error.message}`);
+            alert(`Failed to duplicate space folder: ${error.message}`);
             get().loadUserData(true);
             return;
         }
@@ -430,14 +430,14 @@ export const createWorkspaceSlice: StateCreator<
                 });
 
                 if (grantEmailError) {
-                    console.error('Access Granted Email Error (Workspace):', grantEmailError);
+                    console.error('Access Granted Email Error (Space Folder):', grantEmailError);
                 }
 
                 // Send Access Granted Notification (No need to accept)
                 await get().createNotification(
                     foundUser.id,
                     'access_granted',
-                    `You have been added to workspace`,
+                    `You have been added to space folder`,
                     workspaceId,
                     { role, workspaceName, workspace_id: workspaceId }
                 );

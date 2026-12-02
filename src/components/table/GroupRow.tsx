@@ -498,7 +498,7 @@ export const GroupRow = ({
                 )}
 
                 <span style={{ fontSize: '13px', color: 'hsl(var(--color-text-tertiary))', marginLeft: '8px' }}>
-                    {newUi ? countOf(data.count, t.item, t.items) : <>{data.count} items</>}
+                    {countOf(data.count, t.item, t.items)}
                 </span>
 
                 {can('group_ungroup') && (

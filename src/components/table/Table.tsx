@@ -537,7 +537,7 @@ export const Table = ({ boardId }: { boardId: string }) => {
                                                                 }}>
                                                                     {newUi
                                                                         ? `Total: ${countOf(vItem.data.count || 0, t.item, t.items)}`
-                                                                        : <>{board.items.filter(i => i.groupId === vItem.data.groupId).length} items</>}
+                                                                        : countOf(board.items.filter(i => i.groupId === vItem.data.groupId).length, t.item, t.items)}
                                                                 </div>
                                                             </div>
                                                             <div style={{
@@ -658,8 +658,8 @@ export const Table = ({ boardId }: { boardId: string }) => {
                                                         {vItem.groupColor && !newUi && (
                                                             <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '6px', backgroundColor: vItem.groupColor, opacity: 1, zIndex: 80 }} />
                                                         )}
-                                                        {/* Typed straight in, like "+ Add Item" under a group: click, type the
-                                                            name, Enter. It used to create a sub-item called "New Sub-item"
+                                                        {/* Typed straight in, like "+ Add Task" under a group: click, type the
+                                                            name, Enter. It used to create a sub-item called "New Subtask"
                                                             that then had to be renamed. The box stays focused after Enter so
                                                             several can be added in a row; Escape leaves it. */}
                                                         {can('edit_items') && (

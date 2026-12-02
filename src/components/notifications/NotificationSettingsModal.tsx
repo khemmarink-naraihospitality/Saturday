@@ -145,7 +145,7 @@ export const NotificationSettingsModal = ({ onClose }: NotificationSettingsModal
                     ) : (
                         <>
                             <p style={{ fontSize: '13px', color: 'hsl(var(--color-text-secondary))', marginTop: 0, marginBottom: '12px' }}>
-                                Choose when you get reminded about items assigned to you that have a Due Date.
+                                Choose when you get reminded about tasks assigned to you that have a Due Date.
                                 You'll get both an in-app notification and an email.
                             </p>
 

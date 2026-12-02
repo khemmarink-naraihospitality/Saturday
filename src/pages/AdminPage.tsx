@@ -38,7 +38,7 @@ export const AdminPage = () => {
     // Real Stats State
     const [stats, setStats] = useState([
         { label: 'Total Users', value: '-', icon: Users, color: '#6366f1' },
-        { label: 'Active Workspaces', value: '-', icon: LayoutDashboard, color: '#10b981' },
+        { label: 'Active Space Folders', value: '-', icon: LayoutDashboard, color: '#10b981' },
         { label: 'System Health', value: '100%', icon: Activity, color: '#f59e0b' },
     ]);
 
@@ -52,7 +52,7 @@ export const AdminPage = () => {
 
             setStats([
                 { label: 'Total Users', value: userCount?.toString() || '0', icon: Users, color: '#6366f1' },
-                { label: 'Active Workspaces', value: workspaceCount?.toString() || '0', icon: LayoutDashboard, color: '#10b981' },
+                { label: 'Active Space Folders', value: workspaceCount?.toString() || '0', icon: LayoutDashboard, color: '#10b981' },
                 { label: 'System Health', value: '100%', icon: Activity, color: '#f59e0b' },
             ]);
         };
@@ -100,8 +100,8 @@ export const AdminPage = () => {
                     {[
                         { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
                         { id: 'users', label: 'User Management', icon: Users },
-                        { id: 'workspaces', label: 'Workspaces', icon: Building2 },
-                        { id: 'boards', label: 'Boards', icon: Trello },
+                        { id: 'workspaces', label: 'Space Folders', icon: Building2 },
+                        { id: 'boards', label: 'Spaces', icon: Trello },
                         { id: 'trash', label: 'Trash', icon: Trash2 },
                         { id: 'email_templates', label: 'Email & SMTP', icon: Mail },
                         { id: 'status_mapping', label: 'Status Mapping', icon: Palette },
@@ -149,7 +149,7 @@ export const AdminPage = () => {
             <main style={{ flex: 1, overflow: 'auto', padding: '0 48px 104px' }}>
                 <header style={{ paddingTop: '32px', marginBottom: '32px' }}>
                     <h1 style={{ fontSize: '24px', fontWeight: 700, color: '#0f172a' }}>
-                        {activeTab === 'dashboard' ? 'Overview' : activeTab === 'users' ? 'User Management' : activeTab === 'workspaces' ? 'Workspace Management' : activeTab === 'boards' ? 'Board Management' : activeTab === 'trash' ? 'Trash' : activeTab === 'email_templates' ? 'Email Settings' : activeTab === 'status_mapping' ? 'Status Mapping' : activeTab === 'due_date_reminders' ? 'Due Date Reminders' : activeTab === 'ai_settings' ? 'AI Settings' : activeTab === 'api_keys' ? 'API Keys' : 'Settings'}
+                        {activeTab === 'dashboard' ? 'Overview' : activeTab === 'users' ? 'User Management' : activeTab === 'workspaces' ? 'Space Folder Management' : activeTab === 'boards' ? 'Space Management' : activeTab === 'trash' ? 'Trash' : activeTab === 'email_templates' ? 'Email Settings' : activeTab === 'status_mapping' ? 'Status Mapping' : activeTab === 'due_date_reminders' ? 'Due Date Reminders' : activeTab === 'ai_settings' ? 'AI Settings' : activeTab === 'api_keys' ? 'API Keys' : 'Settings'}
                     </h1>
                     <p style={{ color: '#64748b', marginTop: '8px' }}>
                         Welcome back, {currentUser.name}. managing system as {currentUser.system_role}.

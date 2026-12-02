@@ -54,14 +54,14 @@ export const BasicStatsCards = () => {
     };
 
     const summaryStats: Stat[] = [
-        { label: 'Boards updated', value: stats.boardsUpdated, hint: 'Distinct boards with recorded activity in this period' },
-        { label: 'People posted', value: stats.peoplePosted, hint: 'People who posted at least one update on an item' },
-        { label: 'Updates in boards', value: stats.updatesInBoards, hint: 'Total updates posted on items across all boards' }
+        { label: 'Spaces updated', value: stats.boardsUpdated, hint: 'Distinct spaces with recorded activity in this period' },
+        { label: 'People posted', value: stats.peoplePosted, hint: 'People who posted at least one comment on a task' },
+        { label: 'Comments in spaces', value: stats.updatesInBoards, hint: 'Total comments posted on tasks across all spaces' }
     ];
 
     const peopleStats: Stat[] = [
         { label: 'People joined', value: stats.peopleJoined, hint: 'Accounts created in this period' },
-        { label: 'People contributed', value: stats.peopleContributed, hint: 'People who changed something — items, boards, columns, members' },
+        { label: 'People contributed', value: stats.peopleContributed, hint: 'People who changed something — tasks, spaces, columns, members' },
         { label: 'People signed in', value: stats.peopleSignedIn, hint: 'People who signed in at least once' }
     ];
 

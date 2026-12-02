@@ -131,7 +131,7 @@ export const PersonPicker = ({ currentValue = [], position, onSelect, onSelectNe
                 </div>
 
                 <p style={{ fontSize: '13px', color: '#666', marginBottom: '16px', lineHeight: 1.4 }}>
-                    <strong>{inviteCandidate.full_name || inviteCandidate.email}</strong> is not a member of this board.
+                    <strong>{inviteCandidate.full_name || inviteCandidate.email}</strong> is not a member of this space.
                     <br />
                     {`Share this ${t.board} with them to assign this ${t.item}?`}
                 </p>
@@ -219,7 +219,7 @@ export const PersonPicker = ({ currentValue = [], position, onSelect, onSelectNe
 
                 {/* SECTION: Board Members */}
                 <div style={{ padding: '4px 8px', fontSize: '11px', fontWeight: 600, color: '#888', textTransform: 'uppercase' }}>
-                    Board Members
+                    Space Members
                 </div>
                 {filteredMembers.map(member => {
                     const isSelected = currentValue.includes(member.user_id);
@@ -342,7 +342,7 @@ export const PersonPicker = ({ currentValue = [], position, onSelect, onSelectNe
                                         display: 'inline-block'
                                     }}
                                 >
-                                    Invite {searchTerm} to Board
+                                    Invite {searchTerm} to Space
                                 </div>
                             ) : 'No users found.'}
                     </div>

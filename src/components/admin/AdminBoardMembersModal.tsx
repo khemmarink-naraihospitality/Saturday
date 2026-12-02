@@ -122,7 +122,7 @@ export const AdminBoardMembersModal = ({ boardId, boardTitle, onClose, onMembers
                         backgroundColor: '#fef3c7',
                         borderBottom: '1px solid hsl(var(--color-border))'
                     }}>
-                        Super Admin mode: you can change or remove any member, including the board owner.
+                        Super Admin mode: you can change or remove any member, including the space owner.
                     </div>
                 )}
 
@@ -138,7 +138,7 @@ export const AdminBoardMembersModal = ({ boardId, boardTitle, onClose, onMembers
                         fontSize: '14px',
                         borderBottom: '1px solid hsl(var(--color-border))'
                     }}>
-                        Board Members ({members.length})
+                        Space Members ({members.length})
                     </div>
 
                     {isLoading ? (

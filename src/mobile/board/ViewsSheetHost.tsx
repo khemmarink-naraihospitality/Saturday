@@ -7,7 +7,6 @@ import { BottomSheet } from '../ui';
 import { VIEW_OPTIONS } from './views';
 
 import { useTerms } from '../../lib/terms';
-import { useNewUi } from '../../lib/brand';
 /**
  * The board's Views sheet — reference screenshot 26: a search field and the
  * board views, the current one outlined. (monday's "Build an app with vibe",
@@ -16,7 +15,6 @@ import { useNewUi } from '../../lib/brand';
  */
 export const ViewsSheetHost = () => {
     const t = useTerms();
-    const newUi = useNewUi();
     const boardId = useMobileUI(state => state.viewsSheetBoardId);
     const close = useMobileUI(state => state.closeViewsSheet);
     const storedViewId = useBoardStore(state => state.boards.find(b => b.id === boardId)?.activeViewId);
@@ -30,7 +28,7 @@ export const ViewsSheetHost = () => {
 
     const q = query.trim().toLowerCase();
     // NHG calls the first view Table (src/lib/terms.ts)
-    const viewLabel = (v: { id: string; label: string }) => (v.id === 'main_table' && newUi ? t.mainTable : v.label);
+    const viewLabel = (v: { id: string; label: string }) => (v.id === 'main_table' ? t.mainTable : v.label);
     const views = VIEW_OPTIONS.filter(v => !q || viewLabel(v).toLowerCase().includes(q));
 
     return (
@@ -46,8 +44,8 @@ export const ViewsSheetHost = () => {
                         aria-label="Search views"
                     />
                 </label>
-                <div className="m-views__label">Board views</div>
-                <div className="m-views__list" role="listbox" aria-label="Board views">
+                <div className="m-views__label">Space views</div>
+                <div className="m-views__list" role="listbox" aria-label="Space views">
                     {views.map(view => {
                         const Icon = view.icon;
                         const selected = view.id === activeViewId;

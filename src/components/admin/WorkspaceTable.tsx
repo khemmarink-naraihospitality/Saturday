@@ -144,7 +144,7 @@ export const WorkspaceTable = () => {
                     <Search size={18} color="#64748b" />
                     <input
                         type="text"
-                        placeholder="Search workspaces..."
+                        placeholder="Search space folders..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         style={{
@@ -178,7 +178,7 @@ export const WorkspaceTable = () => {
 
             {/* Table */}
             {loading ? (
-                <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>Loading workspaces...</div>
+                <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>Loading space folders...</div>
             ) : error ? (
                 <div style={{ padding: '40px', textAlign: 'center', color: '#ef4444' }}>Error: {error}</div>
             ) : (
@@ -186,7 +186,7 @@ export const WorkspaceTable = () => {
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                         <thead>
                             <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                                <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Workspace</th>
+                                <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Space Folder</th>
                                 <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Owner</th>
                                 <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Members</th>
                                 <th style={{ padding: '12px 20px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Created</th>
@@ -197,7 +197,7 @@ export const WorkspaceTable = () => {
                             {filteredWorkspaces.length === 0 ? (
                                 <tr>
                                     <td colSpan={5} style={{ padding: '40px', textAlign: 'center', color: '#94a3b8' }}>
-                                        No workspaces found
+                                        No space folders found
                                     </td>
                                 </tr>
                             ) : (
@@ -329,7 +329,7 @@ export const WorkspaceTable = () => {
                                             <button
                                                 onClick={() => canDelete && setDeletingWorkspace({ id: ws.id, title: ws.title })}
                                                 disabled={!canDelete}
-                                                title={canDelete ? 'Delete workspace' : 'Only Super Admin can delete'}
+                                                title={canDelete ? 'Delete space folder' : 'Only Super Admin can delete'}
                                                 style={{
                                                     marginLeft: '8px',
                                                     padding: '6px 12px',

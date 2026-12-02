@@ -56,7 +56,7 @@ export const WorkspaceScreen = () => {
                 setMembers(people);
             })
             .catch(err => {
-                console.error('[Mobile] workspace members failed', err);
+                console.error('[Mobile] space folder members failed', err);
                 if (!cancelled) setMembers([]);
             });
         return () => { cancelled = true; };
@@ -104,7 +104,7 @@ export const WorkspaceScreen = () => {
             await renameWorkspace(workspace.id, title);
             setSheet(null);
         } catch (err) {
-            console.error('[Mobile] rename workspace failed', err);
+            console.error('[Mobile] rename space folder failed', err);
             mobileToast(`The ${t.workspace} could not be renamed.`, 'error');
         }
     };

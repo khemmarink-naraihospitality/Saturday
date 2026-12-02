@@ -87,7 +87,7 @@ export const PinLockScreen = ({ boardId, boardTitle, onUnlocked }: PinLockScreen
                 <Lock size={28} style={{ marginBottom: '8px', color: 'hsl(var(--color-text-secondary))' }} />
                 <div style={{ fontWeight: 700, fontSize: '16px', marginBottom: '4px' }}>{boardTitle}</div>
                 <div style={{ fontSize: '13px', color: 'hsl(var(--color-text-secondary))', marginBottom: '20px' }}>
-                    This board is private. Enter the 6-digit PIN to continue.
+                    This space is private. Enter the 6-digit PIN to continue.
                 </div>
 
                 <PinDigitInput

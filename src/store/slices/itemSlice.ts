@@ -446,8 +446,8 @@ export const createItemSlice: StateCreator<
                                         action: 'status_update',
                                         email: assigneeEmail,
                                         inviterName: actorName,
-                                        itemName: currentItem.title || 'an item',
-                                        boardName: board.title || 'a board',
+                                        itemName: currentItem.title || 'a task',
+                                        boardName: board.title || 'a space',
                                         oldStatus: oldLabel,
                                         newStatus: newLabel,
                                         itemLink: `https://saturdaycom.vercel.app/?boardId=${activeBoardId}&itemId=${itemId}`
@@ -483,12 +483,12 @@ export const createItemSlice: StateCreator<
                                             action: 'item_change',
                                             email: personEmail,
                                             inviterName: actorName,
-                                            itemName: currentItem.title || 'an item',
-                                            boardName: board.title || 'a board',
+                                            itemName: currentItem.title || 'a task',
+                                            boardName: board.title || 'a space',
                                             changeSummary: summary,
                                             itemLink: `https://saturdaycom.vercel.app/?boardId=${activeBoardId}&itemId=${itemId}`
                                         }
-                                    }).catch((e: unknown) => console.error('Item change email error:', e));
+                                    }).catch((e: unknown) => console.error('Task change email error:', e));
                                 }
                             }
                         }
@@ -783,7 +783,7 @@ export const createItemSlice: StateCreator<
                 await get().createNotification(
                     mentionedUserId,
                     'mention',
-                    `${author.name} mentioned you in "${item?.title || 'an update'}"`,
+                    `${author.name} mentioned you in "${item?.title || 'a comment'}"`,
                     itemId,
                     { board_id: activeBoardId, updatePreview: textPreview, update_id: newUpdate.id }
                 );
@@ -801,8 +801,8 @@ export const createItemSlice: StateCreator<
                         action: 'mention',
                         userId: mentionedUserId,
                         mentionedBy: author.name,
-                        itemName: item?.title || 'an item',
-                        boardName: board?.title || 'a board',
+                        itemName: item?.title || 'a task',
+                        boardName: board?.title || 'a space',
                         updatePreview: textPreview,
                         itemLink
                     }
@@ -822,7 +822,7 @@ export const createItemSlice: StateCreator<
             await get().createNotification(
                 assigneeId,
                 'comment',
-                parentId ? `${author.name} replied on "${item?.title || 'a task'}"` : `${author.name} posted an update on "${item?.title || 'a task'}"`,
+                parentId ? `${author.name} replied on "${item?.title || 'a task'}"` : `${author.name} posted a comment on "${item?.title || 'a task'}"`,
                 itemId,
                 { board_id: activeBoardId, updatePreview: textPreview, update_id: newUpdate.id }
             );
@@ -834,8 +834,8 @@ export const createItemSlice: StateCreator<
                         action: 'comment',
                         email: assigneeEmail,
                         commenterName: author.name,
-                        itemName: item?.title || 'an item',
-                        boardName: board?.title || 'a board',
+                        itemName: item?.title || 'a task',
+                        boardName: board?.title || 'a space',
                         updatePreview: textPreview,
                         itemLink
                     }
@@ -946,7 +946,7 @@ export const createItemSlice: StateCreator<
             await get().createNotification(
                 updateAuthorId,
                 'like',
-                `${user.name} liked your update on "${itemTitle || 'a task'}"`,
+                `${user.name} liked your comment on "${itemTitle || 'a task'}"`,
                 itemId,
                 { board_id: activeBoardId, update_id: updateId }
             );
@@ -958,8 +958,8 @@ export const createItemSlice: StateCreator<
                         action: 'like',
                         email: authorEmail,
                         likerName: user.name,
-                        itemName: itemTitle || 'an item',
-                        boardName: get().boards.find(b => b.id === activeBoardId)?.title || 'a board',
+                        itemName: itemTitle || 'a task',
+                        boardName: get().boards.find(b => b.id === activeBoardId)?.title || 'a space',
                         itemLink: `https://saturdaycom.vercel.app/?boardId=${activeBoardId}&itemId=${itemId}&updateId=${updateId}`
                     }
                 }).catch((e: unknown) => console.error('Like email error:', e));
@@ -1160,7 +1160,7 @@ export const createItemSlice: StateCreator<
         })));
 
         if (error) {
-            console.error('Failed to duplicate items:', error);
+            console.error('Failed to duplicate tasks:', error);
             set(state => ({
                 boards: state.boards.map(b => b.id === activeBoardId ? { ...b, items: previous.items, groups: previous.groups } : b)
             }));

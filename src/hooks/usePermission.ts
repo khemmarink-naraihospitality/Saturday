@@ -77,7 +77,7 @@ export const usePermission = () => {
                         .single();
 
                     if (bmError && bmError.code !== 'PGRST116') {
-                        console.error('Board Member Check Error:', bmError);
+                        console.error('Space Member Check Error:', bmError);
                     }
 
                     if (boardMember) {
@@ -85,7 +85,7 @@ export const usePermission = () => {
                         return;
                     }
                 } catch (err) {
-                    console.error('Board Member Check Exception:', err);
+                    console.error('Space Member Check Exception:', err);
                 }
             }
 

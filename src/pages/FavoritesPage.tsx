@@ -31,7 +31,7 @@ export const FavoritesPage = () => {
                     Favorites
                 </h1>
                 <p style={{ color: 'hsl(var(--color-text-secondary))', fontSize: '16px' }}>
-                    Access your most important boards quickly.
+                    Access your most important spaces quickly.
                 </p>
             </header>
 

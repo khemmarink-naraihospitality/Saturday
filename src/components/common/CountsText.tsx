@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Column } from '../../types';
 import { PRIORITY_LEVELS, priorityLevel } from '../../lib/priority';
 import { tintLabel } from '../../lib/labelTint';
@@ -44,24 +46,40 @@ export const priorityCounts = (values: unknown[]): CountPart[] =>
 /**
  * NHG's summary under a group: a thin progress bar, one segment per status
  * sized by how many rows hold it, no words (user request 2-Dec-2026). Hovering
- * a segment tells its total: "54 Lub d Bangkok Siam (23%)". Saturday draws the
- * plain status bar instead (desktop SummaryCell, phone SummaryView).
- * Kept under its old name: the formula summaries use it too.
+ * it lists every status with its total and share (instantly, unlike a title).
+ * Saturday draws the plain status bar instead (desktop SummaryCell, phone
+ * SummaryView). Kept under its old name: the formula summaries use it too.
  */
 export const CountsText = ({ parts }: { parts: CountPart[] }) => {
+    const [tip, setTip] = useState<{ x: number; y: number; below: boolean } | null>(null);
     if (parts.length === 0) return null;
     const total = parts.reduce((n, p) => n + p.count, 0);
     const all = parts.map(p => `${p.count} ${p.label}`).join(', ');
+    const show = (e: React.MouseEvent<HTMLElement>) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        // above the bar; below it when there is no room at the top of the window
+        setTip({ x: r.left + r.width / 2, y: r.top < 170 ? r.bottom + 8 : r.top - 8, below: r.top < 170 });
+    };
     return (
-        <span className="nhg-summary-bar" role="img" aria-label={all} title={all}>
-            {parts.map(p => (
-                <span
-                    key={p.key}
-                    className="nhg-summary-seg"
-                    style={{ flexGrow: p.count, background: tintLabel(p.color) }}
-                    title={`${p.count} ${p.label} (${Math.round((p.count / total) * 100)}%)`}
-                />
-            ))}
-        </span>
+        <>
+            <span className="nhg-summary-bar" role="img" aria-label={all} onMouseEnter={show} onMouseLeave={() => setTip(null)}>
+                {parts.map(p => (
+                    <span key={p.key} className="nhg-summary-seg" style={{ flexGrow: p.count, background: tintLabel(p.color) }} />
+                ))}
+            </span>
+            {tip && createPortal(
+                <div className={`nhg-summary-tip${tip.below ? ' is-below' : ''}`} style={{ left: tip.x, top: tip.y }} role="tooltip">
+                    {parts.map(p => (
+                        <div key={p.key} className="nhg-summary-tip__row">
+                            <span className="nhg-summary-tip__dot" style={{ background: tintLabel(p.color) }} />
+                            <span className="nhg-summary-tip__label">{p.label}</span>
+                            <span className="nhg-summary-tip__num">{p.count}</span>
+                            <span className="nhg-summary-tip__pct">{Math.round((p.count / total) * 100)}%</span>
+                        </div>
+                    ))}
+                </div>,
+                document.body
+            )}
+        </>
     );
 };

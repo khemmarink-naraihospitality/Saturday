@@ -105,6 +105,8 @@ Sign-in is Google, email/password, or **Microsoft** (Supabase's Azure provider, 
 
 **Deleting a user** goes through the `delete_user(user_id)` RPC, which now refuses while the target still owns any workspace or board — ownership has to move first via `admin_transfer_ownership(from_user, to_user)` (super-admin only; see `supabase/migrations/20260902_secure_delete_user_and_transfer.sql`). Both are `SECURITY DEFINER` with execute revoked from `anon`/`PUBLIC` and granted only to `authenticated`, re-checking the caller's `system_role` inside the function body — added after the previous unrestricted version was found to let any anon-key holder delete any account and cascade-delete their workspaces.
 
+**Name and photo come from the sign-in account** (user request 2-Dec-2026). Profile Settings shows the display name read-only and has no photo upload for a Google account. `providerProfile()` (`src/lib/providerProfile.ts`) reads them from the Google / Microsoft identity (`user.identities`, which `auth.updateUser` cannot change); `loadUserData` writes them to `profiles` and brings `user_metadata` in line, and `App.tsx` uses them for the signed-in user. An email/password account has no provider: its name is set by an admin (Admin › User Management) and it may still upload a photo. This is the interface only: RLS still lets a user update their own `profiles.full_name`, because the sync above runs as that user.
+
 ### Data Model
 
 Core types defined in `src/types/index.ts`:

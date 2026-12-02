@@ -16,6 +16,7 @@ import { LoginPage } from './pages/LoginPage';
 import { SetPasswordPage } from './pages/SetPasswordPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { supabase } from './lib/supabase';
+import { accountName, providerProfile } from './lib/providerProfile';
 import { takePendingDeepLink, clearPendingDeepLink } from './lib/pendingDeepLink';
 import { clearBoardUnlock } from './lib/boardPinUnlock';
 import { useIsMobile } from './hooks/useIsMobile';
@@ -264,9 +265,9 @@ function MainApp() {
         // Sync UserStore with Supabase Session
         setUser({
           id: session.user.id,
-          name: session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email?.split('@')[0] || 'User',
+          name: accountName(session.user),
           email: session.user.email,
-          avatar: profile?.avatar_url || session.user.user_metadata?.avatar_url,
+          avatar: providerProfile(session.user)?.avatar || profile?.avatar_url || session.user.user_metadata?.avatar_url,
           role: 'owner',
           system_role: (profile?.system_role as any) || 'user',
           is_approved: shouldBeApproved,

@@ -3,12 +3,13 @@ import { createPortal } from 'react-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useUserStore } from '../../store/useUserStore';
-import { X, UserCog, Save, Camera } from 'lucide-react';
+import { X, UserCog, Camera } from 'lucide-react';
 import { AvatarCropModal } from './AvatarCropModal';
 import { useThemeStore } from '../../store/useThemeStore';
 import { PALETTES } from '../../lib/palettes';
 import { chooseAccountPalette } from '../../lib/uiTheme';
 import { ThemeChoiceCard } from '../common/ThemeChoice';
+import { providerProfile } from '../../lib/providerProfile';
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
@@ -26,8 +27,9 @@ export const ProfileSettingsModal = ({ onClose }: ProfileSettingsModalProps) => 
     const { currentUser, setUser } = useUserStore();
     const palette = useThemeStore(state => state.palette);
 
-    const [name, setName] = useState(currentUser.name);
-    const [saving, setSaving] = useState(false);
+    // Name and photo come from the sign-in account (lib/providerProfile.ts); they aren't editable here
+    const fromProvider = providerProfile(user);
+    const photoLocked = !!fromProvider?.avatar;
     const [message, setMessage] = useState({ type: '', text: '' });
     const [avatarUrl, setAvatarUrl] = useState(
         currentUser.avatar?.startsWith('http') ? currentUser.avatar : user?.user_metadata?.avatar_url
@@ -40,7 +42,6 @@ export const ProfileSettingsModal = ({ onClose }: ProfileSettingsModalProps) => 
 
     const userAvatar = avatarUrl;
     const userInitials = (currentUser.name || user?.email?.split('@')[0] || 'U').charAt(0).toUpperCase();
-    const trimmedName = name.trim();
 
     const handleAvatarSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -105,45 +106,6 @@ export const ProfileSettingsModal = ({ onClose }: ProfileSettingsModalProps) => 
         setMessage({ type: 'success', text: 'Profile photo updated' });
     };
 
-    const handleSave = async () => {
-        if (!user?.id || !trimmedName) return;
-        setSaving(true);
-        setMessage({ type: '', text: '' });
-
-        // .select() matters: a Supabase UPDATE blocked by RLS returns no
-        // error, just zero affected rows — reading the row back is what
-        // actually proves the write happened.
-        //
-        // profiles.full_name is the source of truth everything server-side
-        // reads (notification text, admin user table, board member lists),
-        // but the header/dropdown/greeting all display
-        // user.user_metadata.full_name straight from the auth session — so
-        // both need updating, or the name only "changes" in places no one
-        // is looking at.
-        const [{ data, error }, authResult] = await Promise.all([
-            supabase.from('profiles').update({ full_name: trimmedName }).eq('id', user.id).select('full_name').maybeSingle(),
-            supabase.auth.updateUser({ data: { full_name: trimmedName } })
-        ]);
-
-        setSaving(false);
-
-        if (error) {
-            setMessage({ type: 'error', text: 'Failed to save: ' + error.message });
-            return;
-        }
-        if (!data) {
-            setMessage({ type: 'error', text: "Couldn't save — your account doesn't have permission to update this." });
-            return;
-        }
-        if (authResult.error) {
-            console.error('Failed to sync auth display name:', authResult.error);
-        }
-
-        setUser({ ...currentUser, name: trimmedName });
-        setMessage({ type: 'success', text: 'Profile updated' });
-        setTimeout(onClose, 700);
-    };
-
     return createPortal(
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
             <div style={{
@@ -169,10 +131,10 @@ export const ProfileSettingsModal = ({ onClose }: ProfileSettingsModalProps) => 
                 <div style={{ flex: 1, overflowY: 'auto', padding: '20px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '20px' }}>
                         <div
-                            onClick={() => !uploadingAvatar && fileInputRef.current?.click()}
+                            onClick={() => !photoLocked && !uploadingAvatar && fileInputRef.current?.click()}
                             style={{
                                 position: 'relative', width: '56px', height: '56px', borderRadius: '28%', flexShrink: 0,
-                                cursor: uploadingAvatar ? 'default' : 'pointer'
+                                cursor: photoLocked || uploadingAvatar ? 'default' : 'pointer'
                             }}
                         >
                             <div style={{
@@ -187,6 +149,7 @@ export const ProfileSettingsModal = ({ onClose }: ProfileSettingsModalProps) => 
                                     <img src={userAvatar} alt="Profile" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                 ) : userInitials}
                             </div>
+                            {!photoLocked && (
                             <div style={{
                                 position: 'absolute', bottom: -2, right: -2, width: '22px', height: '22px', borderRadius: '50%',
                                 backgroundColor: 'hsl(var(--color-brand-primary))', border: '2px solid hsl(var(--color-bg-surface))',
@@ -194,6 +157,7 @@ export const ProfileSettingsModal = ({ onClose }: ProfileSettingsModalProps) => 
                             }}>
                                 <Camera size={11} color="white" />
                             </div>
+                            )}
                             <input
                                 ref={fileInputRef}
                                 type="file"
@@ -215,17 +179,15 @@ export const ProfileSettingsModal = ({ onClose }: ProfileSettingsModalProps) => 
                     </div>
 
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, marginBottom: '6px', color: 'hsl(var(--color-text-primary))' }}>Display name</label>
-                    <input
-                        type="text"
-                        value={name}
-                        onChange={e => setName(e.target.value)}
-                        placeholder="Your name"
-                        style={{
-                            width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid hsl(var(--color-border))',
-                            fontSize: '14px', outline: 'none', backgroundColor: 'hsl(var(--color-bg-canvas))',
-                            color: 'hsl(var(--color-text-primary))', boxSizing: 'border-box', marginBottom: '16px'
-                        }}
-                    />
+                    <div style={{
+                        padding: '9px 12px', borderRadius: '6px', border: '1px solid hsl(var(--color-border))',
+                        fontSize: '14px', backgroundColor: 'hsl(var(--color-bg-subtle))', color: 'hsl(var(--color-text-tertiary))'
+                    }}>
+                        {currentUser.name}
+                    </div>
+                    <div style={{ fontSize: '12px', color: 'hsl(var(--color-text-tertiary))', margin: '4px 0 16px' }}>
+                        {fromProvider ? `Your name${photoLocked ? ' and photo come' : ' comes'} from your sign-in account.` : 'Your name is set by your administrator.'}
+                    </div>
 
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, marginBottom: '6px', color: 'hsl(var(--color-text-primary))' }}>Email</label>
                     <div style={{
@@ -235,7 +197,7 @@ export const ProfileSettingsModal = ({ onClose }: ProfileSettingsModalProps) => 
                         {user?.email}
                     </div>
 
-                    {/* Theme: applies at once, independent of Save (which is for the name) */}
+                    {/* Theme: applies at once */}
                     <div style={{ marginTop: '22px', paddingTop: '18px', borderTop: '1px solid hsl(var(--color-border))' }}>
                         <div style={{ fontSize: '13px', fontWeight: 600, color: 'hsl(var(--color-text-primary))' }}>Theme</div>
                         <div style={{ fontSize: '12px', color: 'hsl(var(--color-text-tertiary))', margin: '2px 0 10px' }}>
@@ -265,22 +227,7 @@ export const ProfileSettingsModal = ({ onClose }: ProfileSettingsModalProps) => 
                         onClick={onClose}
                         style={{ padding: '8px 16px', borderRadius: '4px', border: '1px solid hsl(var(--color-border))', background: 'transparent', cursor: 'pointer', fontSize: '13px', color: 'hsl(var(--color-text-primary))' }}
                     >
-                        Cancel
-                    </button>
-                    <button
-                        onClick={handleSave}
-                        disabled={saving || !trimmedName}
-                        style={{
-                            display: 'flex', alignItems: 'center', gap: '6px',
-                            padding: '8px 16px', borderRadius: '4px', border: 'none',
-                            backgroundColor: 'hsl(var(--color-brand-primary))', color: 'white',
-                            fontSize: '13px', fontWeight: 600,
-                            cursor: (saving || !trimmedName) ? 'not-allowed' : 'pointer',
-                            opacity: (saving || !trimmedName) ? 0.7 : 1
-                        }}
-                    >
-                        <Save size={14} />
-                        {saving ? 'Saving...' : 'Save'}
+                        Close
                     </button>
                 </div>
             </div>

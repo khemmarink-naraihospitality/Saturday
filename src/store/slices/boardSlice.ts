@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand';
 import { supabase } from '../../lib/supabase';
+import { accountName, providerProfile } from '../../lib/providerProfile';
 import { isMobileLayout } from '../../hooks/useIsMobile';
 import { v4 as uuidv4 } from 'uuid';
 import { arrayMove } from '@dnd-kit/sortable';
@@ -228,13 +229,21 @@ export const createBoardSlice: StateCreator<
             supabase.from('profiles').upsert({
                 id: user.id,
                 email: user.email,
-                full_name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0],
-                avatar_url: existingProfile?.avatar_url || user.user_metadata?.avatar_url,
+                // A Google / Microsoft account's name and photo are the provider's
+                // (lib/providerProfile.ts); an email/password account keeps what the row holds.
+                full_name: accountName(user),
+                avatar_url: providerProfile(user)?.avatar || existingProfile?.avatar_url || user.user_metadata?.avatar_url,
                 system_role: existingProfile?.system_role || 'user',
                 auth_type: existingProfile?.auth_type || (user.app_metadata?.provider === 'google' ? 'google' : user.app_metadata?.provider === 'azure' ? 'microsoft' : 'internal')
             }, { onConflict: 'id' }).then(({ error }) => {
                 if (error) console.error("Failed to ensure profile:", error);
             });
+            // The header, menus and greeting read the session's metadata: bring it in line
+            const fromProvider = providerProfile(user);
+            if (fromProvider?.name && user.user_metadata?.full_name !== fromProvider.name) {
+                supabase.auth.updateUser({ data: { full_name: fromProvider.name, ...(fromProvider.avatar ? { avatar_url: fromProvider.avatar } : {}) } })
+                    .then(({ error }) => { if (error) console.warn('Could not sync the provider name:', error.message); });
+            }
 
             // console.log('DEBUG: loadUserData sharedBoardsData:', sharedBoardsData);
 

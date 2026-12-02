@@ -13,6 +13,9 @@
   --color-bg-canvas: 0 0% 100%;
   --color-bg-surface: 255 40% 98%;    /* #F8F7FF (Very Light Violet Tint for Surface) */
   --color-bg-surface-hover: 255 20% 91%; /* #E4E1F0 (neutral-200) */
+  /* What many hovers reference by this name; it used to exist only inside the NHG sidebar, so
+     everywhere else a hover showed nothing (2-Dec-2026). Follows each palette's surface hover. */
+  --color-bg-hover: var(--color-bg-surface-hover);
   --color-bg-subtle: 255 40% 95%;
 
   /* ── Text ── */

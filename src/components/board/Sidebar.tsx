@@ -110,7 +110,7 @@ export const Sidebar = () => {
 
                 <div className="sidebar-footer sidebar-footer--profile">
                     <SidebarProfile />
-                    <span className="footer-power">Powered by jirawat.k</span>
+                    <span className="footer-power">Powered by UI</span>
                 </div>
             </div>
 

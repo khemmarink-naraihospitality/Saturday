@@ -23,6 +23,7 @@ html[data-palette='narai'] {
     --page-bg-canvas: var(--color-bg-canvas);
     --page-bg-surface: var(--color-bg-surface);
     --page-bg-surface-hover: var(--color-bg-surface-hover);
+    --page-bg-hover: var(--color-bg-hover);
     --page-bg-subtle: var(--color-bg-subtle);
     --page-border: var(--color-border);
     --page-border-hover: var(--color-border-hover);
@@ -43,6 +44,7 @@ html[data-palette='narai'] .sidebar :is([style*="position: fixed"], .nhg-on-page
     --color-bg-canvas: var(--page-bg-canvas);
     --color-bg-surface: var(--page-bg-surface);
     --color-bg-surface-hover: var(--page-bg-surface-hover);
+    --color-bg-hover: var(--page-bg-hover);
     --color-bg-subtle: var(--page-bg-subtle);
     --color-border: var(--page-border);
     --color-border-hover: var(--page-border-hover);

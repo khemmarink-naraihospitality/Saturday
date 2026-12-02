@@ -787,9 +787,8 @@
     font-size: 13px;
 }
 
-[data-palette='narai'] .m-app .m-cell-center .nhg-summary-text {
-    max-width: calc(100% - 16px);
-    font-size: 12.5px;
+[data-palette='narai'] .m-app .m-cell-center .nhg-summary-bar {
+    width: calc(100% - 16px);
 }
 
 [data-palette='narai'] .m-app .m-cell-center .nhg-summary-range {

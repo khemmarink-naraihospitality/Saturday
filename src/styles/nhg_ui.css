@@ -411,29 +411,21 @@ html[data-palette='narai'] .sidebar-profile__role {
     color: color-mix(in srgb, var(--group-color) 58%, var(--nhg-ink));
 }
 
-/* The summary under a group, in words */
-.nhg-summary-text {
-    display: block;
-    max-width: 100%;
+/* The summary under a group: a thin progress bar, a segment per status */
+.nhg-summary-bar {
+    display: flex;
+    width: 100%;
+    height: 10px;
+    gap: 2px;
     overflow: hidden;
-    font-size: 11.5px;
-    line-height: 1.3;
-    color: hsl(var(--color-text-secondary));
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    border-radius: 999px;
 }
 
-.nhg-summary-part + .nhg-summary-part {
-    margin-left: 6px;
-}
-
-.nhg-summary-dot {
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    margin-right: 4px;
-    border-radius: 50%;
-    vertical-align: 1px;
+.nhg-summary-seg {
+    flex-basis: 0;
+    min-width: 4px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgba(21, 42, 0, 0.06);
 }
 
 .nhg-summary-range {

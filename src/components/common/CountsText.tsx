@@ -1,5 +1,6 @@
 import type { Column } from '../../types';
 import { PRIORITY_LEVELS, priorityLevel } from '../../lib/priority';
+import { tintLabel } from '../../lib/labelTint';
 
 export interface CountPart {
     key: string;
@@ -41,19 +42,25 @@ export const priorityCounts = (values: unknown[]): CountPart[] =>
     })).filter(p => p.count > 0);
 
 /**
- * "● 3 In Progress, ● 6 Done": NHG's summary under a group, in words where
- * Saturday draws a bar (desktop SummaryCell, phone SummaryView). The full text
- * is the tooltip when the column is too narrow for it.
+ * NHG's summary under a group: a thin progress bar, one segment per status
+ * sized by how many rows hold it, no words (user request 2-Dec-2026). Hovering
+ * a segment tells its total: "54 Lub d Bangkok Siam (23%)". Saturday draws the
+ * plain status bar instead (desktop SummaryCell, phone SummaryView).
+ * Kept under its old name: the formula summaries use it too.
  */
 export const CountsText = ({ parts }: { parts: CountPart[] }) => {
     if (parts.length === 0) return null;
+    const total = parts.reduce((n, p) => n + p.count, 0);
+    const all = parts.map(p => `${p.count} ${p.label}`).join(', ');
     return (
-        <span className="nhg-summary-text" title={parts.map(p => `${p.count} ${p.label}`).join(', ')}>
-            {parts.map((p, i) => (
-                <span key={p.key} className="nhg-summary-part">
-                    <span className="nhg-summary-dot" style={{ background: p.color }} />
-                    {p.count} {p.label}{i < parts.length - 1 ? ',' : ''}
-                </span>
+        <span className="nhg-summary-bar" role="img" aria-label={all} title={all}>
+            {parts.map(p => (
+                <span
+                    key={p.key}
+                    className="nhg-summary-seg"
+                    style={{ flexGrow: p.count, background: tintLabel(p.color) }}
+                    title={`${p.count} ${p.label} (${Math.round((p.count / total) * 100)}%)`}
+                />
             ))}
         </span>
     );

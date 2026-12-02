@@ -21,6 +21,13 @@ html[data-palette='narai'] .bh .board-title {
     gap: 10px !important;
 }
 
+/* Editing the title: the input is the title in place (same face, size and line) */
+.bh input.board-title--editing {
+    font-family: var(--font-display, inherit);
+    line-height: inherit;
+    letter-spacing: inherit;
+}
+
 html[data-palette='narai'] .bh-icon-btn {
     width: 36px;
     height: 36px;

@@ -131,61 +131,69 @@ export const BoardHeader = ({ boardId }: BoardHeaderProps) => {
             {/* Left Side: Title & Description */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                 <div>
-                    {isEditing ? (
-                        <input
-                            autoFocus
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                            onBlur={handleRename}
-                            onKeyDown={handleKeyDown}
-                            style={{
-                                fontSize: '18px',
-                                fontWeight: 600,
-                                letterSpacing: '-0.02em',
-                                border: '1px solid hsl(var(--color-brand-primary))',
-                                borderRadius: '4px',
-                                padding: '0 4px',
-                                outline: 'none',
-                                background: 'white',
-                                color: 'hsl(var(--color-text-primary))',
-                                minWidth: '150px'
-                            }}
-                        />
-                    ) : (
+                    {(
                         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                             {newUi && <span className="nhg-eyebrow">{`${workspaceTitle || t.Workspace} · ${t.Board}`}</span>}
-                            <h1
-                                className="board-title"
-                                onClick={() => can('create_board') && setIsEditing(true)}
-                                style={{
-                                    fontSize: '18px',
-                                    fontWeight: 600,
-                                    margin: 0,
-                                    whiteSpace: 'nowrap',
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    color: 'hsl(var(--color-text-primary))',
-                                    cursor: can('create_board') ? 'pointer' : 'default',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '6px'
-                                }}
-                            >
-                                {board.title}
-                                <Star 
-                                    size={18} 
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        useBoardStore.getState().toggleFavorite(board.id);
+                            {isEditing ? (
+                                // Same face, size and place as the title it replaces, so nothing moves while editing
+                                <input
+                                    autoFocus
+                                    className="board-title board-title--editing"
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value)}
+                                    onBlur={handleRename}
+                                    onKeyDown={handleKeyDown}
+                                    onFocus={(e) => e.currentTarget.select()}
+                                    style={{
+                                        fontSize: '18px',
+                                        fontWeight: 600,
+                                        margin: 0,
+                                        padding: 0,
+                                        border: 'none',
+                                        borderRadius: 0,
+                                        outline: 'none',
+                                        background: 'transparent',
+                                        color: 'hsl(var(--color-text-primary))',
+                                        boxShadow: '0 2px 0 hsl(var(--color-brand-primary))',
+                                        width: `${Math.max(title.length + 1, 8)}ch`,
+                                        maxWidth: '100%',
+                                        minWidth: 0,
                                     }}
-                                    style={{ 
-                                        cursor: 'pointer',
-                                        fill: board.isFavorite ? '#ffcb00' : 'transparent',
-                                        color: board.isFavorite ? '#ffcb00' : 'hsl(var(--color-text-tertiary))',
-                                        transition: 'all 0.2s ease'
-                                    }} 
                                 />
-                            </h1>
+                            ) : (
+                                <h1
+                                    className="board-title"
+                                    onClick={() => can('create_board') && setIsEditing(true)}
+                                    style={{
+                                        fontSize: '18px',
+                                        fontWeight: 600,
+                                        margin: 0,
+                                        whiteSpace: 'nowrap',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        color: 'hsl(var(--color-text-primary))',
+                                        cursor: can('create_board') ? 'pointer' : 'default',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '6px'
+                                    }}
+                                >
+                                    {board.title}
+                                    <Star 
+                                        size={18} 
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            useBoardStore.getState().toggleFavorite(board.id);
+                                        }}
+                                        style={{ 
+                                            cursor: 'pointer',
+                                            fill: board.isFavorite ? '#ffcb00' : 'transparent',
+                                            color: board.isFavorite ? '#ffcb00' : 'hsl(var(--color-text-tertiary))',
+                                            transition: 'all 0.2s ease'
+                                        }} 
+                                    />
+                                </h1>
+                            )}
                             
                             {isEditingDescription ? (
                                 <input
@@ -196,14 +204,15 @@ export const BoardHeader = ({ boardId }: BoardHeaderProps) => {
                                     onKeyDown={handleDescriptionKeyDown}
                                     placeholder="Add description..."
                                     style={{
-                                        margin: '4px 0 0 0',
+                                        margin: '2px 0 0 0',
                                         fontSize: '12px',
                                         color: 'hsl(var(--color-text-primary))',
-                                        border: '1px solid hsl(var(--color-brand-primary))',
-                                        borderRadius: '4px',
-                                        padding: '0 4px',
+                                        border: 'none',
+                                        borderRadius: 0,
+                                        padding: 0,
                                         outline: 'none',
-                                        background: 'white',
+                                        background: 'transparent',
+                                        boxShadow: '0 1px 0 hsl(var(--color-brand-primary))',
                                         minWidth: '200px'
                                     }}
                                 />

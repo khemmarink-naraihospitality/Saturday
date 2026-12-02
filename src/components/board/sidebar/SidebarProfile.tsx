@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronsUpDown } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useUserStore } from '../../../store/useUserStore';
@@ -12,7 +13,7 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 /**
- * The signed-in person, at the bottom of the sidebar above "Powered by" (the
+ * The signed-in person, at the bottom of the sidebar (the
  * top bar has no avatar): picture, name and role, opening the account menu —
  * Profile Settings, Trash, Admin Console, Log out — upwards. `compact` is the
  * collapsed rail: the avatar alone, menu to its right.
@@ -24,11 +25,14 @@ export const SidebarProfile = ({ compact = false }: { compact?: boolean }) => {
     const [showSettings, setShowSettings] = useState(false);
     const [showTrash, setShowTrash] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
+    const menuRef = useRef<HTMLDivElement>(null);
+    const buttonRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         if (!open) return;
         const close = (e: MouseEvent) => {
-            if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+            const t = e.target as Node;
+            if (ref.current && !ref.current.contains(t) && !menuRef.current?.contains(t)) setOpen(false);
         };
         document.addEventListener('mousedown', close);
         return () => document.removeEventListener('mousedown', close);
@@ -45,6 +49,7 @@ export const SidebarProfile = ({ compact = false }: { compact?: boolean }) => {
             <button
                 type="button"
                 className="sidebar-profile__button"
+                ref={buttonRef}
                 onClick={() => setOpen(!open)}
                 aria-expanded={open}
                 aria-haspopup="menu"
@@ -64,13 +69,18 @@ export const SidebarProfile = ({ compact = false }: { compact?: boolean }) => {
                 )}
             </button>
 
-            {open && (
-                <ProfileMenu
-                    placement={compact ? 'right' : 'above'}
-                    onClose={() => setOpen(false)}
-                    onOpenSettings={() => setShowSettings(true)}
-                    onOpenTrash={() => setShowTrash(true)}
-                />
+            {/* In the page, not the sidebar: it can be wider than a narrow sidebar and isn't clipped by it */}
+            {open && buttonRef.current && createPortal(
+                <div ref={menuRef} style={{ display: 'contents' }}>
+                    <ProfileMenu
+                        placement="floating"
+                        anchor={{ ...buttonRef.current.getBoundingClientRect().toJSON(), compact }}
+                        onClose={() => setOpen(false)}
+                        onOpenSettings={() => setShowSettings(true)}
+                        onOpenTrash={() => setShowTrash(true)}
+                    />
+                </div>,
+                document.body
             )}
 
             {showSettings && <ProfileSettingsModal onClose={() => setShowSettings(false)} />}

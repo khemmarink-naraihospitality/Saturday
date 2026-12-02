@@ -10,8 +10,10 @@ import { useUserStore } from '../../store/useUserStore';
  * sidebar (SidebarProfile): upwards, or to the right of the collapsed rail.
  * 'below' is for an avatar at the top of a page.
  */
-export const ProfileMenu = ({ placement = 'below', onClose, onOpenSettings, onOpenTrash }: {
-    placement?: 'below' | 'above' | 'right';
+export const ProfileMenu = ({ placement = 'below', anchor, onClose, onOpenSettings, onOpenTrash }: {
+    placement?: 'below' | 'above' | 'right' | 'floating';
+    /** 'floating': where the opening button is (viewport pixels). The menu is fixed to the window, so a narrow sidebar can't squeeze or clip it. */
+    anchor?: { left: number; right: number; top: number; bottom: number; compact: boolean };
     onClose: () => void;
     onOpenSettings: () => void;
     /** Shown as a "Trash" entry when given. */
@@ -26,7 +28,12 @@ export const ProfileMenu = ({ placement = 'below', onClose, onOpenSettings, onOp
         onClose();
     };
 
-    const position: CSSProperties = placement === 'above'
+    const position: CSSProperties = placement === 'floating' && anchor
+        // above the button, or to the right of the collapsed rail; never narrower than its content
+        ? (anchor.compact
+            ? { position: 'fixed', bottom: window.innerHeight - anchor.bottom, left: anchor.right + 10, width: 'max-content' }
+            : { position: 'fixed', bottom: window.innerHeight - anchor.top + 8, left: Math.max(8, anchor.left), width: 'max-content', minWidth: Math.max(240, anchor.right - anchor.left) })
+        : placement === 'above'
         ? { bottom: 'calc(100% + 8px)', left: 0, right: 0 }
         : placement === 'right'
             ? { bottom: 0, left: 'calc(100% + 10px)' }
@@ -34,14 +41,14 @@ export const ProfileMenu = ({ placement = 'below', onClose, onOpenSettings, onOp
 
     return (
         // Opened from NHG's sidebar it takes the page's colours back (nhg_ui.css)
-        <div className={placement === 'below' ? undefined : 'nhg-on-page'} style={{
+        <div className={placement === 'below' || placement === 'floating' ? undefined : 'nhg-on-page'} style={{
             position: 'absolute',
             ...position,
             backgroundColor: 'hsl(var(--color-bg-surface))', // surface
             borderRadius: '8px',
             boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
             minWidth: '240px',
-            zIndex: 1000,
+            zIndex: placement === 'floating' ? 10050 : 1000,
             border: '1px solid hsl(var(--color-border))',
             overflow: 'hidden'
         }}>
@@ -160,5 +167,7 @@ const menuItemStyle: CSSProperties = {
     gap: '12px',
     fontSize: '14px',
     color: 'hsl(var(--color-text-primary))',
+    textAlign: 'left',
+    whiteSpace: 'nowrap',
     transition: 'background-color 0.2s'
 };

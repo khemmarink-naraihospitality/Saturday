@@ -54,6 +54,8 @@ export const AuthCard = ({ title, subtitle, children, logoAlt = 'NHG' }: {
             </section>
 
             <section className="auth-visual">
+                {/* A big, faint NHG mark behind the showcase, as on people.nhgspace.com's sign-in. Decorative. */}
+                <img src="/nhg-mark-large.png" alt="" aria-hidden="true" className="auth-visual__mark" />
                 <AuthShowcase />
             </section>
         </div>

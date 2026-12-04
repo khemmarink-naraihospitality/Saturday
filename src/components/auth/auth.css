@@ -310,6 +310,25 @@
         #152A00;
 }
 
+/* The big faint mark behind the showcase, the same as people.nhgspace.com's sign-in: the
+   brand's high-resolution mark (public/nhg-mark-large.png, 1800 x 1587), cream at a few
+   percent, fading toward the bottom. 88vh tall, its centre at 87.5% of the half's width so
+   its right side runs off the edge. Width = height x 1.1341. Decorative. */
+.auth-visual__mark {
+    position: absolute;
+    top: 10vh;
+    left: 87.5%;
+    height: 88vh;
+    width: calc(88vh * 1.1341);
+    max-width: none;
+    transform: translateX(-50%);
+    opacity: 0.085;
+    pointer-events: none;
+    user-select: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.4) 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.4) 100%);
+}
+
 .auth-show {
     position: relative;
     width: 100%;

@@ -96,7 +96,7 @@ export const AuthShowcase = () => {
                     <p key={line} className={`auth-show__ai-line${i < aiLines ? ' is-in' : ''}`}>{line}</p>
                 ))}
             </div>
-            <p className="auth-show__caption">Spaces, tasks and comments for every team — in one place.</p>
+            <p className="auth-show__caption">Spaces, tasks and comments for every team — on the same page.</p>
         </div>
     );
 };

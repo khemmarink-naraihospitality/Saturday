@@ -250,7 +250,14 @@ function MainApp() {
       
       const initUser = async () => {
         // Fetch full profile to get system_role, is_approved and a possible custom avatar
-        const { data: profile } = await supabase.from('profiles').select('system_role, is_approved, is_active, avatar_url').eq('id', session.user.id).single();
+        const { data: profile } = await supabase.from('profiles').select('system_role, is_approved, is_active, avatar_url, email').eq('id', session.user.id).single();
+
+        // An admin can change the address on the profile; the database carries that to the
+        // sign-in account, but this session's token still names the old one until it is
+        // renewed, so renew it once now.
+        if (profile?.email && session.user.email && profile.email.toLowerCase() !== session.user.email.toLowerCase()) {
+          supabase.auth.refreshSession().catch(() => {});
+        }
 
         const userEmail = session.user.email || '';
         const shouldBeApproved = profile?.is_approved ||
@@ -266,7 +273,7 @@ function MainApp() {
         setUser({
           id: session.user.id,
           name: accountName(session.user),
-          email: session.user.email,
+          email: profile?.email || session.user.email,
           avatar: providerProfile(session.user)?.avatar || profile?.avatar_url || session.user.user_metadata?.avatar_url,
           role: 'owner',
           system_role: (profile?.system_role as any) || 'user',

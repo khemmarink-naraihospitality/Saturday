@@ -194,7 +194,7 @@ export const ProfileSettingsModal = ({ onClose }: ProfileSettingsModalProps) => 
                         padding: '9px 12px', borderRadius: '6px', border: '1px solid hsl(var(--color-border))',
                         fontSize: '14px', backgroundColor: 'hsl(var(--color-bg-subtle))', color: 'hsl(var(--color-text-tertiary))'
                     }}>
-                        {user?.email}
+                        {currentUser.email || user?.email}
                     </div>
 
                     {/* Theme: applies at once */}

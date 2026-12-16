@@ -1,9 +1,9 @@
 import { LoaderIcon } from './LoaderIcon';
-import { resolveLoaderIcon, useLoaderChoice } from '../../lib/loaderIcon';
+import { useLoaderIconNow } from '../../lib/loaderIcon';
 
 export const LoadingScreen = ({ message }: { message?: string }) => {
     // Admin › System Settings picks the picture; "auto" follows the calendar
-    const icon = resolveLoaderIcon(useLoaderChoice());
+    const icon = useLoaderIconNow();
     return (
         <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'hsl(var(--color-bg-base))', flexDirection: 'column', gap: '16px' }}>
             <div style={{ perspective: '400px' }}>

@@ -37,3 +37,10 @@ export const PALETTES: Palette[] = [
 
 export const isPaletteId = (value: unknown): value is PaletteId =>
     PALETTES.some(p => p.id === value);
+
+/**
+ * Everyone's palette until they choose another: NHG, for every user (user request
+ * 16-Dec-2026; profiles.ui_theme defaults to it too, 20261216_nhg_default_palette.sql).
+ * Saturday is still the stylesheets' own :root, the look with no data-palette attribute.
+ */
+export const DEFAULT_PALETTE: PaletteId = 'narai';

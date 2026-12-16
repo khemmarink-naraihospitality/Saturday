@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import { useThemeStore } from '../store/useThemeStore';
-import { isPaletteId, type PaletteId } from './palettes';
+import { DEFAULT_PALETTE, isPaletteId, type PaletteId } from './palettes';
 
 /**
  * The palette follows the account (profiles.ui_theme, 20261020_profile_ui_theme.sql);
@@ -18,7 +18,7 @@ let adopted = false;
 export const adoptAccountPalette = (value: unknown) => {
     if (adopted) return;
     adopted = true;
-    useThemeStore.getState().setPalette(isPaletteId(value) ? value : 'saturday');
+    useThemeStore.getState().setPalette(isPaletteId(value) ? value : DEFAULT_PALETTE);
 };
 
 /** Signing out: the next account's own palette is adopted when it loads. */

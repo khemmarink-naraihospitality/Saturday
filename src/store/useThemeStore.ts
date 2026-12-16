@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { PaletteId } from '../lib/palettes';
+import { DEFAULT_PALETTE, type PaletteId } from '../lib/palettes';
 
 type Theme = 'light' | 'dark';
 
@@ -38,7 +38,7 @@ export const useThemeStore = create<ThemeState>()(
     persist(
         (set) => ({
             theme: 'light',
-            palette: 'saturday',
+            palette: DEFAULT_PALETTE,
             toggleTheme: () => set((state) => {
                 const newTheme = state.theme === 'light' ? 'dark' : 'light';
                 applyTheme(newTheme);
@@ -55,10 +55,18 @@ export const useThemeStore = create<ThemeState>()(
         }),
         {
             name: 'theme-storage',
+            // Version 1 (16-Dec-2026): NHG became everyone's palette and every account was switched
+            // to it. A browser still holding the old copy (version 0, mostly 'saturday') starts over
+            // on NHG, so it already matches the account before the profile loads; light/dark is kept.
+            version: 1,
+            migrate: (persisted, version) => {
+                const state = (persisted ?? {}) as ThemeState;
+                return version < 1 ? { ...state, palette: DEFAULT_PALETTE } : state;
+            },
             onRehydrateStorage: () => (state) => {
                 if (state) {
                     applyTheme(state.theme);
-                    applyPalette(state.palette || 'saturday');
+                    applyPalette(state.palette || DEFAULT_PALETTE);
                 }
             }
         }

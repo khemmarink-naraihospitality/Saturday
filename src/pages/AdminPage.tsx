@@ -1,3 +1,4 @@
+import { LoaderIconSettings } from '../components/admin/LoaderIconSettings';
 import { useState, useEffect } from 'react';
 import { useUserStore } from '../store/useUserStore';
 import { useBoardStore } from '../store/useBoardStore';
@@ -228,6 +229,7 @@ export const AdminPage = () => {
 
                 {activeTab === 'settings' && (
                     <div style={{ maxWidth: '800px' }}>
+                        <LoaderIconSettings />
                         <div className="card-surface" style={{ padding: '24px', marginBottom: '24px' }}>
                             <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <Settings size={20} />

@@ -228,7 +228,7 @@ export const AdminPage = () => {
                 )}
 
                 {activeTab === 'settings' && (
-                    <div style={{ maxWidth: '800px' }}>
+                    <div>
                         <LoaderIconSettings />
                         <div className="card-surface" style={{ padding: '24px', marginBottom: '24px' }}>
                             <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>

@@ -258,7 +258,7 @@ export const MembersList = ({
 
             {/* Pagination Footer */}
             {members.length > ITEMS_PER_PAGE && (
-                <div style={{
+                <div className="members-pager" style={{
                     padding: '12px 20px',
                     borderTop: '1px solid hsl(var(--color-border))',
                     display: 'flex',
@@ -272,6 +272,7 @@ export const MembersList = ({
                     
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                         <button
+                            className="members-pager__btn"
                             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                             disabled={currentPage === 1}
                             style={{
@@ -296,6 +297,7 @@ export const MembersList = ({
                         </div>
 
                         <button
+                            className="members-pager__btn"
                             onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                             disabled={currentPage === totalPages}
                             style={{
@@ -329,7 +331,7 @@ export const MembersList = ({
                         }}
                         onClick={() => setDeletePopover(null)}
                     />
-                    <div style={{
+                    <div className="members-confirm" style={{
                         position: 'fixed',
                         top: deletePopover.top,
                         left: deletePopover.left,
@@ -349,6 +351,7 @@ export const MembersList = ({
                         </p>
                         <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
                             <button
+                                className="members-confirm__cancel"
                                 onClick={() => setDeletePopover(null)}
                                 style={{
                                     padding: '6px 12px',

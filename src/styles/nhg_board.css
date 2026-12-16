@@ -410,6 +410,10 @@ html[data-palette='narai'] .gcard .table-row:hover {
     background-color: hsl(var(--color-text-primary) / 0.025);
 }
 
+html[data-palette='narai'].dark .gcard .table-row:hover {
+    background-color: hsl(var(--color-text-primary) / 0.05);
+}
+
 /* ── Group cards ───────────────────────────────────────────────────────
  * A virtualised table can't wrap a group's rows in one element, so each row
  * draws its own slice of the card: the group header is the top, item and

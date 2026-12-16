@@ -298,51 +298,58 @@
 }
 
 :root[data-palette='narai'].dark {
-  /* The brand's inverted surface (.narai-dark): Narai Green page, Galangal ink.
-     Primary actions turn Galangal with Narai Green text (the inverse button). */
+  /* The brand's inverted surface, as a ladder (16-Dec-2026, "dark mode is all dark,
+     make it beautiful"): a near-black night behind, the Narai Green sidebar, the page one
+     step up, the data (cards, task groups) a step above that and headers and hovers above
+     those, in a warm, low-saturation olive so the steps read and nothing glows green.
+     Ink is Galangal, softened a touch so it does not glare; primary actions stay the
+     inverse button (Galangal with Narai Green text). The page tones by name:
+       night   #0b0f07  backdrop          page    #1a2114  the main panel
+       paper   #2a3322  cards, groups     raised  #313b28  headers, popovers
+       hover   #36412c  a row under the pointer */
   --color-brand-primary: 39 100% 91.2%;    /* Galangal */
   --color-brand-hover: 38 75% 86.1%;       /* #f6e3c1 */
   --color-brand-active: 38 58% 80.2%;      /* #ead4af */
-  --color-brand-light: 86 49% 16.3%;       /* #2c3e15: Galangal at 10% */
-  --color-brand-subtle: 82 34% 22.5%;      /* #3f4d26 */
+  --color-brand-light: 80 16% 18%;         /* Galangal at 10% on the page */
+  --color-brand-subtle: 80 14% 23%;
 
-  --color-bg: 90 100% 8.2%;                /* #152A00 */
-  --color-bg-canvas: 90 100% 8.2%;
-  --color-bg-surface: 92 85% 10.8%;        /* #1a3304 */
-  --color-bg-surface-hover: 88 58% 13.9%;  /* #25380f */
-  --color-bg-subtle: 88 58% 13.9%;
-  --color-bg-base: 90 100% 8.2%;
+  --color-bg: 92 25% 10.4%;                /* page   #1a2114 */
+  --color-bg-canvas: 92 25% 10.4%;
+  --color-bg-surface: 92 20% 16.7%;        /* paper  #2a3322 */
+  --color-bg-surface-hover: 91 19% 21.4%;  /* hover  #36412c */
+  --color-bg-subtle: 92 19% 19.4%;         /* raised #313b28 */
+  --color-bg-base: 92 25% 10.4%;
 
-  --color-text-primary: 39 100% 91.2%;     /* Galangal */
-  --color-text-secondary: 52 22% 66.7%;    /* #bdb897: cream at 72% */
-  --color-text-tertiary: 63 14% 48%;       /* #8a8c69: cream at 50% */
-  --color-text-disabled: 71 19% 38.6%;
+  --color-text-primary: 40 72% 90%;        /* #f8ebd3: Galangal, softened */
+  --color-text-secondary: 44 22% 70%;      /* #c3baa1 */
+  --color-text-tertiary: 52 12% 58%;       /* #a19d87, 4.8:1 on paper */
+  --color-text-disabled: 60 8% 44%;       /* #797967 */
 
-  --color-border: 82 34% 22.5%;            /* #3f4d26: cream hairline */
-  --color-border-hover: 76 24% 30.6%;
-  --color-cell-border: 85 45% 17.8%;       /* #314219 */
-  --color-border-strong: 76 24% 30.6%;
+  --color-border: 80 14% 24%;              /* Galangal hairline on paper, #404635 */
+  --color-border-hover: 78 13% 32%;
+  --color-cell-border: 88 17% 18.5%;
+  --color-border-strong: 78 13% 32%;
 
   --color-status-gray-bg: 63 14% 48%;
 
-  --color-table-header-bg: 92 85% 10.8%;
-  --color-group-header-bg: 92 85% 10.8%;
+  --color-table-header-bg: 92 19% 19.4%;
+  --color-group-header-bg: 92 20% 16.7%;
 
   --gradient-brand: linear-gradient(135deg, #FFEFD2, #f6e3c1);
   --gradient-spectrum: linear-gradient(135deg, #2a4a12, #1f3a08);
   --gradient-energy: linear-gradient(90deg, #E1FFB3, #FFEFD2);
   --gradient-depth: linear-gradient(135deg, #152A00, #250719);
 
-  --shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 6px 24px rgba(0, 0, 0, 0.32);
-  --shadow-lg: 0 6px 24px rgba(0, 0, 0, 0.32);
+  --shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.3), 0 14px 30px -12px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.35), 0 26px 60px -22px rgba(0, 0, 0, 0.75);
 
   --label-tint: 42%;
   --label-tint-base: #FFEFD2;
   --label-text: #152A00;
 
   --color-nav-accent: #FFEFD2;
-  --color-nav-accent-bg: #2c3e15;
+  --color-nav-accent-bg: #313627;
   --color-icon-accent: #E1FFB3;
   --color-action: #FFEFD2;
   --color-action-2: #c47a2c;
@@ -364,36 +371,36 @@
 
   --nhg-green: #152A00;
   --nhg-galangal: #FFEFD2;
-  --nhg-surface: #1a3304;
+  --nhg-surface: #2a3322;
   --nhg-ink: #FFEFD2;
   --nhg-on-ink: #152A00;
   --nhg-ginger: #A76400;
   --nhg-pomelo: #E1FFB3;
   --nhg-aubergine: #250719;
-  --nhg-hairline: rgba(255, 239, 210, 0.14);
-  --nhg-shadow-2: 0 2px 8px rgba(0, 0, 0, 0.3), 0 24px 60px -20px rgba(0, 0, 0, 0.7);
-  --nhg-scrim: rgba(5, 12, 0, 0.55);
-  --nhg-backdrop: #0a1500;
-  --nhg-page: linear-gradient(140deg, #1b330b 0%, #152A00 55%, #112400 100%);
-  --nhg-sidebar: linear-gradient(172deg, #25431b 0%, #1a3511 45%, #112a07 100%);
+  --nhg-hairline: rgba(255, 239, 210, 0.10);
+  --nhg-shadow-2: 0 2px 8px rgba(0, 0, 0, 0.35), 0 26px 60px -20px rgba(0, 0, 0, 0.75);
+  --nhg-scrim: rgba(6, 9, 4, 0.6);
+  --nhg-backdrop: #0b0f07;
+  --nhg-page: linear-gradient(140deg, #1d2517 0%, #1a2114 55%, #171e12 100%);
+  --nhg-sidebar: linear-gradient(172deg, #23401a 0%, #1a3412 45%, #13290a 100%);
   --nhg-sidebar-active: rgba(255, 239, 210, 0.12);
   --nhg-sidebar-line: rgba(255, 239, 210, 0.16);
   --nhg-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
-  --card-bg: #1b3507;
-  --card-border: rgba(255, 239, 210, 0.1);
-  --card-border-hover: rgba(255, 239, 210, 0.24);
-  --card-edge: rgba(255, 239, 210, 0.06);
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 26px -14px rgba(0, 0, 0, 0.6);
-  --card-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.3), 0 18px 36px -16px rgba(0, 0, 0, 0.7);
+  --card-bg: #2a3322;
+  --card-border: rgba(255, 239, 210, 0.08);
+  --card-border-hover: rgba(255, 239, 210, 0.18);
+  --card-edge: rgba(255, 239, 210, 0.07);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px -14px rgba(0, 0, 0, 0.7);
+  --card-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.3), 0 20px 40px -16px rgba(0, 0, 0, 0.8);
   --card-sheen: transparent;
-  --card-row-hover: #25380f;
-  --card-solid: #1a3304;
-  --card-grid: #2a4016;
-  --card-tray: #102100;
-  --card-tile: #25380f;
+  --card-row-hover: #36412c;
+  --card-solid: #2a3322;
+  --card-grid: #36412c;
+  --card-tray: #161c11;
+  --card-tile: #36412c;
   --card-tile-ink: #FFEFD2;
-  --card-tile-ring: rgba(255, 239, 210, 0.18);
+  --card-tile-ring: rgba(255, 239, 210, 0.16);
   --card-tile-shadow: 0 0 0 transparent;
   --card-tile-lit: #FFEFD2;
   --card-tile-lit-ring: transparent;

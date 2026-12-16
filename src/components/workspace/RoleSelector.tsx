@@ -81,7 +81,7 @@ export const RoleSelector = ({ value, onChange, disabled = false, allowedRoles, 
                 }}
                 onClick={() => setIsOpen(false)}
             />
-            <div style={{
+            <div className="role-select-menu" style={{
                 position: 'fixed',
                 top: coords.top,
                 left: coords.left,
@@ -96,6 +96,7 @@ export const RoleSelector = ({ value, onChange, disabled = false, allowedRoles, 
                 {roles.map(role => (
                     <button
                         key={role}
+                        className={value === role ? 'role-select-option is-selected' : 'role-select-option'}
                         onClick={() => {
                             onChange(role);
                             setIsOpen(false);
@@ -135,6 +136,7 @@ export const RoleSelector = ({ value, onChange, disabled = false, allowedRoles, 
         <>
             <button
                 type="button"
+                className="role-select"
                 ref={buttonRef}
                 onClick={() => !disabled && setIsOpen(!isOpen)}
                 disabled={disabled}

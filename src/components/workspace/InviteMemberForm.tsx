@@ -91,7 +91,7 @@ export const InviteMemberForm = ({ onInvite, defaultRole = 'member', type = 'boa
                     />
 
                     {showSuggestions && (
-                        <div style={{
+                        <div className="invite-suggestions" style={{
                             position: 'absolute',
                             top: '100%',
                             left: 0,
@@ -108,6 +108,7 @@ export const InviteMemberForm = ({ onInvite, defaultRole = 'member', type = 'boa
                             {suggestions.map(user => (
                                 <div
                                     key={user.id}
+                                    className="invite-suggestion"
                                     onClick={() => handleSelectUser(user)}
                                     style={{
                                         padding: '8px 12px',
@@ -123,13 +124,13 @@ export const InviteMemberForm = ({ onInvite, defaultRole = 'member', type = 'boa
                                     {user.avatar_url ? (
                                         <img src={user.avatar_url} alt="" style={{ width: '24px', height: '24px', borderRadius: '28%' }} />
                                     ) : (
-                                        <div style={{ width: '24px', height: '24px', borderRadius: '28%', backgroundColor: '#e0e0e0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px' }}>
+                                        <div className="invite-suggestion__avatar" style={{ width: '24px', height: '24px', borderRadius: '28%', backgroundColor: '#e0e0e0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px' }}>
                                             {(user.full_name?.[0] || user.email?.[0] || '?').toUpperCase()}
                                         </div>
                                     )}
                                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                                         <span style={{ fontSize: '14px', fontWeight: 500 }}>{user.full_name}</span>
-                                        <span style={{ fontSize: '12px', color: '#666' }}>{user.email}</span>
+                                        <span className="invite-suggestion__email" style={{ fontSize: '12px', color: '#666' }}>{user.email}</span>
                                     </div>
                                 </div>
                             ))}
@@ -146,6 +147,7 @@ export const InviteMemberForm = ({ onInvite, defaultRole = 'member', type = 'boa
 
                 <button
                     type="submit"
+                    className="invite-submit"
                     disabled={isLoading || !email.trim()}
                     style={{
                         padding: '8px 16px',

@@ -50,33 +50,45 @@ html[data-palette='narai'] {
 }
 
 html[data-palette='narai'].dark {
+    /* The night behind the two panels (16-Dec-2026): near-black, warmed by a Ginger lamp
+       at the top right and a little Lemongrass, with Narai Green rising from below. The
+       page, the data and the menus above it are the ladder in variables.css. */
     --glass-backdrop:
-        radial-gradient(44% 40% at 6% 8%, rgba(37, 7, 25, 0.95), transparent 70%),
-        radial-gradient(34% 32% at 96% 4%, rgba(167, 100, 0, 0.28), transparent 70%),
-        radial-gradient(50% 44% at 78% 100%, rgba(63, 125, 50, 0.38), transparent 70%),
-        radial-gradient(36% 36% at 30% 96%, rgba(170, 160, 36, 0.16), transparent 70%),
-        linear-gradient(160deg, #0d1508 0%, #070c04 100%);
-    --glass-panel: rgba(18, 28, 11, 0.66);
-    --glass-panel-edge: rgba(255, 239, 210, 0.09);
-    --glass-panel-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.8), 0 2px 8px rgba(0, 0, 0, 0.3);
+        radial-gradient(38% 36% at 97% 2%, rgba(167, 100, 0, 0.22), transparent 70%),
+        radial-gradient(40% 38% at 4% 6%, rgba(170, 160, 36, 0.12), transparent 70%),
+        radial-gradient(52% 46% at 80% 100%, rgba(63, 125, 50, 0.26), transparent 70%),
+        radial-gradient(36% 36% at 22% 98%, rgba(37, 7, 25, 0.50), transparent 70%),
+        linear-gradient(160deg, #11170c 0%, #0b0f07 100%);
+    --glass-panel: rgba(26, 33, 20, 0.93);
+    --glass-panel-edge: rgba(255, 239, 210, 0.10);
+    --glass-panel-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 239, 210, 0.06);
 
-    --glass-chip: rgba(255, 239, 210, 0.06);
-    --glass-chip-edge: rgba(255, 239, 210, 0.10);
-    --glass-chip-hover: rgba(255, 239, 210, 0.12);
-    --glass-chip-shadow: inset 0 1px 0 rgba(255, 239, 210, 0.06), 0 4px 14px -8px rgba(0, 0, 0, 0.6);
+    --glass-chip: rgba(255, 239, 210, 0.07);
+    --glass-chip-edge: rgba(255, 239, 210, 0.12);
+    --glass-chip-hover: rgba(255, 239, 210, 0.13);
+    --glass-chip-shadow: inset 0 1px 0 rgba(255, 239, 210, 0.08), 0 4px 14px -8px rgba(0, 0, 0, 0.6);
 
-    --glass-pop: rgba(20, 31, 13, 0.92);
-    --glass-pop-edge: rgba(255, 239, 210, 0.10);
-    --glass-pop-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.8), 0 2px 6px rgba(0, 0, 0, 0.4);
+    --glass-pop: rgba(49, 59, 40, 0.97);
+    --glass-pop-edge: rgba(255, 239, 210, 0.12);
+    --glass-pop-shadow: 0 24px 52px -18px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 239, 210, 0.06);
 
-    --sidebar-glass: rgba(4, 8, 2, 0.55);
-    --sidebar-glass-edge: rgba(255, 239, 210, 0.07);
+    /* The sidebar is the brand's Narai Green, as in light mode, not a black glass */
+    --sidebar-glass: rgba(24, 46, 10, 0.82);
+    --sidebar-glass-edge: rgba(255, 239, 210, 0.10);
 
-    --paper: 97 38% 9%;
-    --paper-edge: rgba(255, 239, 210, 0.08);
-    --paper-row-line: rgba(255, 239, 210, 0.06);
-    --paper-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.8);
-    --paper-head: 97 32% 12%;
+    /* The data: paper one step above the page, its header band one more */
+    --paper: 92 20% 16.7%;             /* #2a3322 */
+    --paper-edge: rgba(255, 239, 210, 0.09);
+    --paper-row-line: rgba(255, 239, 210, 0.07);
+    --paper-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.75);
+    --paper-head: 92 19% 19.4%;        /* #313b28 */
+}
+
+/* A lamp over the page: a faint warm light at its top edge */
+html[data-palette='narai'].dark .app-main {
+    background:
+        radial-gradient(70% 38% at 50% -6%, rgba(255, 214, 150, 0.06), transparent 70%),
+        var(--glass-panel) !important;
 }
 
 /* ── Backdrop and the two panels ──────────────────────────────────────── */
@@ -659,4 +671,38 @@ html[data-palette='narai'] .app-support--frame .app-support__open {
 html[data-palette='narai'] .app-support.app-support--frame {
     padding: 0;
     gap: 0;
+}
+
+/* Sharing a space or folder in dark mode. RoleSelector, MembersList and
+   InviteMemberForm paint white and light greys inline. Their menus are already
+   glass through the rule above, but the role button, the page buttons, the
+   Cancel button and the selected or hovered rows stayed white or pale under
+   light text. */
+html[data-palette='narai'].dark :is(.role-select:not(:disabled), .members-pager, .members-pager__btn, .members-confirm__cancel):not(.admin-console *) {
+    background-color: hsl(var(--color-bg-surface)) !important;
+    color: hsl(var(--color-text-primary));
+}
+html[data-palette='narai'].dark :is(.members-pager__btn, .invite-submit):disabled:not(.admin-console *) {
+    background-color: hsl(var(--color-bg-subtle)) !important;
+    color: hsl(var(--color-text-disabled)) !important;
+}
+html[data-palette='narai'].dark .role-select-option:not(.admin-console *) {
+    border-bottom-color: hsl(var(--color-border)) !important;
+}
+html[data-palette='narai'].dark .role-select-option.is-selected:not(.admin-console *) {
+    background-color: hsl(var(--color-brand-light)) !important;
+}
+html[data-palette='narai'].dark .invite-suggestion:not(.admin-console *) {
+    background-color: transparent !important;
+    border-bottom-color: hsl(var(--color-border)) !important;
+}
+html[data-palette='narai'].dark .invite-suggestion:hover:not(.admin-console *) {
+    background-color: hsl(var(--color-bg-hover)) !important;
+}
+html[data-palette='narai'].dark .invite-suggestion__avatar:not(.admin-console *) {
+    background-color: hsl(var(--color-bg-subtle)) !important;
+    color: hsl(var(--color-text-primary));
+}
+html[data-palette='narai'].dark .invite-suggestion__email:not(.admin-console *) {
+    color: hsl(var(--color-text-secondary)) !important;
 }

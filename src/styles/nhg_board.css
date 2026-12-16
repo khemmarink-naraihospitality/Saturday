@@ -14,6 +14,13 @@ html[data-palette='narai'] .bh {
     gap: 20px;
 }
 
+/* The small line above the title gives way before the title does */
+html[data-palette='narai'] .bh .nhg-eyebrow {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 html[data-palette='narai'] .bh .board-title {
     font-size: 28px !important;
     line-height: 1.12;

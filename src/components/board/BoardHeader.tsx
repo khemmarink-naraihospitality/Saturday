@@ -125,12 +125,18 @@ export const BoardHeader = ({ boardId }: BoardHeaderProps) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
+                // When even the shortest title (160px) no longer fits beside the buttons, the buttons
+                // drop to a row of their own, right-aligned, instead of being clipped
+                flexWrap: 'wrap',
+                rowGap: '8px',
                 padding: '16px 24px 4px 24px',
                 position: 'relative'
             }}>
-            {/* Left Side: Title & Description */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                <div>
+            {/* Left Side: Title & Description. It is the part that gives way: a long title ends in "…"
+                (full name on hover) rather than squeezing the buttons on the right, which used to
+                wrap "Invite / Share" onto three lines and push the theme and bell out of view. */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: '1 1 0', minWidth: '160px', marginRight: '16px' }}>
+                <div style={{ minWidth: 0, flex: '1 1 auto' }}>
                     {(
                         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                             {newUi && <span className="nhg-eyebrow">{`${workspaceTitle || t.Workspace} · ${t.Board}`}</span>}
@@ -163,6 +169,7 @@ export const BoardHeader = ({ boardId }: BoardHeaderProps) => {
                             ) : (
                                 <h1
                                     className="board-title"
+                                    title={board.title}
                                     onClick={() => can('create_board') && setIsEditing(true)}
                                     style={{
                                         fontSize: '18px',
@@ -178,14 +185,16 @@ export const BoardHeader = ({ boardId }: BoardHeaderProps) => {
                                         gap: '6px'
                                     }}
                                 >
-                                    {board.title}
-                                    <Star 
-                                        size={18} 
+                                    {/* The name is the part that ends in "…"; the star stays beside it */}
+                                    <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{board.title}</span>
+                                    <Star
+                                        size={18}
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             useBoardStore.getState().toggleFavorite(board.id);
                                         }}
-                                        style={{ 
+                                        style={{
+                                            flexShrink: 0,
                                             cursor: 'pointer',
                                             fill: board.isFavorite ? '#ffcb00' : 'transparent',
                                             color: board.isFavorite ? '#ffcb00' : 'hsl(var(--color-text-tertiary))',
@@ -240,8 +249,8 @@ export const BoardHeader = ({ boardId }: BoardHeaderProps) => {
                 </div>
             </div>
 
-            {/* Right Side: Actions */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            {/* Right Side: Actions (keeps its size; the title on the left is what shrinks) */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '0 0 auto', marginLeft: 'auto' }}>
 
                 {/* Search / Filter */}
                 <div style={{ position: 'relative' }}>
@@ -376,6 +385,8 @@ export const BoardHeader = ({ boardId }: BoardHeaderProps) => {
                         borderRadius: '6px',
                         fontSize: '13px',
                         fontWeight: 500,
+                        whiteSpace: 'nowrap',
+                        flexShrink: 0,
                         cursor: can('invite_members') ? 'pointer' : 'not-allowed',
                         opacity: can('invite_members') ? 1 : 0.7,
                         marginLeft: '4px',

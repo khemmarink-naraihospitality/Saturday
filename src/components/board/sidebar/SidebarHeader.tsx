@@ -16,7 +16,9 @@ export const SidebarHeader = ({ searchQuery, setSearchQuery, onToggleCollapse }:
     const activePage = useBoardStore(state => state.activePage);
     // NHG moves Favorites into the sidebar's Dashboard area and the workspaces'
     // title and search down beside their tree (Sidebar.tsx), so its header is
-    // just the name and Home.
+    // just the name. Home is left out under NHG (user request 17-Dec-2026: the
+    // Dashboard lists under it replace it, and it would only repeat monday.com);
+    // the logo and name still open the home page.
     const newUi = useNewUi();
 
     return (
@@ -86,8 +88,8 @@ export const SidebarHeader = ({ searchQuery, setSearchQuery, onToggleCollapse }:
                 </div>
             </div>
 
-            {/* Main Navigation */}
-            <div className="sidebar-main-nav" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1px', padding: '0 8px', marginBottom: '6px' }}>
+            {/* Main Navigation (NHG has none: its Dashboard area holds the lists) */}
+            {!newUi && <div className="sidebar-main-nav" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1px', padding: '0 8px', marginBottom: '6px' }}>
                 <button
                     className="sidebar-nav-item"
                     onClick={() => navigateTo('home')}
@@ -157,7 +159,7 @@ export const SidebarHeader = ({ searchQuery, setSearchQuery, onToggleCollapse }:
 
                 {/* Saturday: Recently visited, My boards, Shared with me (NHG has them in its Dashboard area) */}
                 {!newUi && <SidebarBoardLists />}
-            </div>
+            </div>}
 
             {!newUi && <WorkspacesBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />}
         </div>

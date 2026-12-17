@@ -305,8 +305,9 @@
      (17-Dec-2026, the user: "the colours must follow the CI", after a desaturated olive
      ladder read as khaki):
        deep    #0b1700  behind the panels     page    #152A00  the main panel
-       paper   #23400a  cards, task groups    raised  #2a4a12  headers, menus
-       hover   #315318  a row under the pointer
+       raised  #2a4a12  menus, dialogs        hover   #315318  a row under the pointer
+     The data (group cards, Home's cards, Timeline / Calendar) is not drawn from these:
+     it sits on cream, light mode's tokens, scoped in nhg_glass.css (17-Dec-2026).
      Selection is Pomelo #E1FFB3 at 12%. Primary actions are the inverse button,
      Galangal with Narai Green text. */
   --color-brand-primary: 39 100% 91.2%;    /* Galangal */

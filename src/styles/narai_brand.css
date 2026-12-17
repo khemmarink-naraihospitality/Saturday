@@ -190,10 +190,6 @@ html[data-palette='narai']:not(.dark) .board-sheet {
     --color-bg-canvas: 40 100% 97.1%;
 }
 
-html[data-palette='narai'].dark .board-sheet {
-    --color-bg-canvas: 92 73% 14.5%;   /* the paper of the ladder (variables.css) */
-}
-
 /* Cards rest lifted and gather a little more shadow on hover, without moving */
 html[data-palette='narai'] :is(.board-card, .calendar-pick, .kanban-card):hover,
 html[data-palette='narai'] :is(.board-card, .calendar-pick, .kanban-card):active {

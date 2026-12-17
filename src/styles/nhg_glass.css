@@ -77,12 +77,13 @@ html[data-palette='narai'].dark {
     --sidebar-glass: rgba(11, 23, 0, 0.8);
     --sidebar-glass-edge: rgba(255, 239, 210, 0.12);
 
-    /* The data: paper one step above the page, its header band one more */
-    --paper: 92 73% 14.5%;             /* #23400a */
-    --paper-edge: rgba(255, 239, 210, 0.10);
-    --paper-row-line: rgba(255, 239, 210, 0.07);
-    --paper-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
-    --paper-head: 94 61% 18%;          /* #2a4a12 */
+    /* The data sits on cream sheets, as in light mode (17-Dec-2026, user choice "E"):
+       the frame, sidebar and menus are Narai Green, the data a Galangal-warm paper */
+    --paper: 43 100% 98%;              /* #fffbf3 */
+    --paper-edge: rgba(255, 239, 210, 0.16);
+    --paper-row-line: rgba(21, 42, 0, 0.07);
+    --paper-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.65);
+    --paper-head: 40 70% 95%;          /* a group's header band */
 }
 
 /* The dark frame's own light: the brand's green at its top, no Lemongrass glow
@@ -91,6 +92,88 @@ html[data-palette='narai'].dark .sidebar::before {
     background:
         radial-gradient(90% 38% at 0% 0%, rgba(42, 74, 18, 0.5), transparent 70%),
         var(--sidebar-glass);
+}
+
+/* ── Cream data sheets on the dark frame ──────────────────────────────────
+   Dark mode keeps Narai Green for the frame, sidebar, menus and dialogs. The
+   data itself — group cards and their header bar, the Timeline / Calendar
+   sheet, Home's cards, Kanban cards and Dashboard widgets — is drawn on the
+   same Galangal-warm paper as light mode, by giving those surfaces light mode's
+   tokens. Anything floating that happens to sit inside one (a menu drawn
+   inline) takes the dark tokens back, below. */
+html[data-palette='narai'].dark :is(.gcard, .table-header-row, .board-sheet:not(.table-container), .card-surface) {
+    --color-brand-primary: 90 100% 8.2%;
+    --color-brand-hover: 92 76% 12.9%;
+    --color-brand-active: 94 61% 18%;
+    --color-brand-light: 38 75% 86.1%;
+    --color-brand-subtle: 38 58% 80.2%;
+    --color-bg: 40 100% 97.1%;
+    --color-bg-canvas: 40 100% 97.1%;
+    --color-bg-base: 40 100% 97.1%;
+    --color-bg-surface: 40 100% 97.1%;
+    --color-bg-surface-hover: 38 75% 86.1%;
+    --color-bg-subtle: 45 42% 92.5%;
+    --color-text-primary: 90 100% 8.2%;
+    --color-text-secondary: 73 21% 35.3%;
+    --color-text-tertiary: 63 14% 42%;
+    --color-text-disabled: 55 18% 59.8%;
+    --color-border: 51 27% 80.2%;
+    --color-border-hover: 58 16% 68.6%;
+    --color-border-strong: 58 16% 68.6%;
+    --color-cell-border: 49 26% 87.8%;
+    --color-table-header-bg: 45 42% 92.5%;
+    --color-group-header-bg: 40 100% 97.1%;
+    --color-status-gray-bg: 78 11% 52.2%;
+    --label-tint: 62%;
+    --label-tint-base: #fffaf0;
+    --label-text: #152A00;
+    --color-nav-accent: #152A00;
+    --color-nav-accent-bg: #f6e3c1;
+    --color-icon-accent: #152A00;
+    --color-action: #152A00;
+    --nhg-surface: #fffaf0;
+    --nhg-ink: #152A00;
+    --nhg-on-ink: #FFEFD2;
+    --nhg-hairline: rgba(21, 42, 0, 0.1);
+    --card-bg: #fffdf8;
+    --card-border: rgba(21, 42, 0, 0.06);
+    --card-border-hover: rgba(21, 42, 0, 0.14);
+    --card-edge: rgba(255, 255, 255, 0.9);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 28px -14px rgba(0, 0, 0, 0.6);
+    --card-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.22), 0 20px 40px -16px rgba(0, 0, 0, 0.7);
+    --card-row-hover: #fff4de;
+    --card-solid: #fffdf8;
+    --card-grid: #f1e2c3;
+    --card-tray: #f9e6c4;
+    --card-tile: #f6e3c1;
+    --card-tile-ink: #152A00;
+    --card-tile-ring: rgba(21, 42, 0, 0.08);
+    --card-tile-lit: #152A00;
+    color: hsl(var(--color-text-primary));
+}
+
+/* A floating surface inside a sheet goes back to the dark frame's tokens */
+html[data-palette='narai'].dark :is(.gcard, .table-header-row, .board-sheet:not(.table-container), .card-surface) :is(.glass-pop, [role='menu'], [role='dialog'], [role='listbox'], .menu-item-list, [style*="position: fixed"]):not(button) {
+    --color-brand-primary: 39 100% 91.2%;
+    --color-brand-light: 91 48% 23%;
+    --color-brand-subtle: 90 42% 27.2%;
+    --color-bg: 90 100% 8.2%;
+    --color-bg-canvas: 90 100% 8.2%;
+    --color-bg-surface: 94 61% 18%;
+    --color-bg-surface-hover: 95 55% 21%;
+    --color-bg-subtle: 94 61% 18%;
+    --color-text-primary: 39 100% 91.2%;
+    --color-text-secondary: 54 26% 69.8%;
+    --color-text-tertiary: 63 18% 58.6%;
+    --color-text-disabled: 76 21% 42.5%;
+    --color-border: 86 37% 26.3%;
+    --color-border-hover: 82 28% 33.6%;
+    --color-cell-border: 89 46% 21.9%;
+    --label-tint: 42%;
+    --label-tint-base: #FFEFD2;
+    --color-icon-accent: #E1FFB3;
+    --color-action: #FFEFD2;
+    color: hsl(var(--color-text-primary));
 }
 
 /* ── Backdrop and the two panels ──────────────────────────────────────── */
@@ -292,10 +375,6 @@ html[data-palette='narai'] .card-surface {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), var(--paper-shadow);
 }
 
-html[data-palette='narai'].dark .card-surface {
-    box-shadow: inset 0 1px 0 rgba(255, 239, 210, 0.08), var(--paper-shadow);
-}
-
 html[data-palette='narai'] .board-card {
     padding: 14px 16px 12px;
 }
@@ -319,10 +398,6 @@ html[data-palette='narai'] :is(.board-card__tile, .dash-widget__icon) {
     background: rgba(21, 42, 0, 0.06);
     color: hsl(var(--color-brand-primary));
     box-shadow: none;
-}
-
-html[data-palette='narai'].dark :is(.board-card__tile, .dash-widget__icon) {
-    background: rgba(255, 239, 210, 0.10);
 }
 
 html[data-palette='narai'] .board-card__tile::after {
@@ -379,12 +454,6 @@ html[data-palette='narai'] .board-card [data-ws-badge] {
     background: rgba(21, 42, 0, 0.09) !important;
     color: hsl(var(--color-text-primary)) !important;
     box-shadow: inset 0 0 0 1px rgba(21, 42, 0, 0.15) !important;
-}
-
-html[data-palette='narai'].dark .board-card [data-ws-badge] {
-    background: rgba(255, 239, 210, 0.12) !important;
-    color: #FFEFD2 !important;
-    box-shadow: inset 0 0 0 1px rgba(255, 239, 210, 0.20) !important;
 }
 
 html[data-palette='narai'] .home-feed {

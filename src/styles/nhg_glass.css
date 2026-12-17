@@ -50,45 +50,47 @@ html[data-palette='narai'] {
 }
 
 html[data-palette='narai'].dark {
-    /* The night behind the two panels (16-Dec-2026): near-black, warmed by a Ginger lamp
-       at the top right and a little Lemongrass, with Narai Green rising from below. The
-       page, the data and the menus above it are the ladder in variables.css. */
+    /* Behind the two panels, OneSpace's dark backdrop ("Aubergine · Narai Green, the
+       system's dark grain gradient"): Narai Green, Aubergine rising at the bottom left
+       and the brand's green at the top right. The page and the data above it are the
+       ladder in variables.css. */
     --glass-backdrop:
-        radial-gradient(38% 36% at 97% 2%, rgba(167, 100, 0, 0.22), transparent 70%),
-        radial-gradient(40% 38% at 4% 6%, rgba(170, 160, 36, 0.12), transparent 70%),
-        radial-gradient(52% 46% at 80% 100%, rgba(63, 125, 50, 0.26), transparent 70%),
-        radial-gradient(36% 36% at 22% 98%, rgba(37, 7, 25, 0.50), transparent 70%),
-        linear-gradient(160deg, #11170c 0%, #0b0f07 100%);
-    --glass-panel: rgba(26, 33, 20, 0.93);
+        radial-gradient(110% 90% at 8% 100%, rgba(37, 7, 25, 0.95) 0%, rgba(37, 7, 25, 0) 66%),
+        radial-gradient(70% 60% at 100% 0%, rgba(42, 74, 18, 0.85) 0%, rgba(42, 74, 18, 0) 62%),
+        #0f2000;
+    /* The page: Narai Green, nearly solid, so the backdrop only warms its edges */
+    --glass-panel: rgba(21, 42, 0, 0.9);
     --glass-panel-edge: rgba(255, 239, 210, 0.10);
-    --glass-panel-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 239, 210, 0.06);
+    --glass-panel-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.8), 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 239, 210, 0.07);
 
     --glass-chip: rgba(255, 239, 210, 0.07);
-    --glass-chip-edge: rgba(255, 239, 210, 0.12);
+    --glass-chip-edge: rgba(255, 239, 210, 0.14);
     --glass-chip-hover: rgba(255, 239, 210, 0.13);
-    --glass-chip-shadow: inset 0 1px 0 rgba(255, 239, 210, 0.08), 0 4px 14px -8px rgba(0, 0, 0, 0.6);
+    --glass-chip-shadow: inset 0 1px 0 rgba(255, 239, 210, 0.08), 0 4px 14px -8px rgba(0, 0, 0, 0.55);
 
-    --glass-pop: rgba(49, 59, 40, 0.97);
-    --glass-pop-edge: rgba(255, 239, 210, 0.12);
-    --glass-pop-shadow: 0 24px 52px -18px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 239, 210, 0.06);
+    /* Menus and dialogs: the raised step, Narai Green 80 */
+    --glass-pop: rgba(42, 74, 18, 0.97);
+    --glass-pop-edge: rgba(255, 239, 210, 0.14);
+    --glass-pop-shadow: 0 24px 52px -18px rgba(0, 0, 0, 0.8), 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 239, 210, 0.08);
 
-    /* The sidebar is the brand's Narai Green, as in light mode, not a black glass */
-    --sidebar-glass: rgba(24, 46, 10, 0.82);
-    --sidebar-glass-edge: rgba(255, 239, 210, 0.10);
+    /* The sidebar is the dark frame: a deeper Narai Green, the backdrop frosted through */
+    --sidebar-glass: rgba(11, 23, 0, 0.8);
+    --sidebar-glass-edge: rgba(255, 239, 210, 0.12);
 
     /* The data: paper one step above the page, its header band one more */
-    --paper: 92 20% 16.7%;             /* #2a3322 */
-    --paper-edge: rgba(255, 239, 210, 0.09);
+    --paper: 92 73% 14.5%;             /* #23400a */
+    --paper-edge: rgba(255, 239, 210, 0.10);
     --paper-row-line: rgba(255, 239, 210, 0.07);
-    --paper-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.75);
-    --paper-head: 92 19% 19.4%;        /* #313b28 */
+    --paper-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+    --paper-head: 94 61% 18%;          /* #2a4a12 */
 }
 
-/* A lamp over the page: a faint warm light at its top edge */
-html[data-palette='narai'].dark .app-main {
+/* The dark frame's own light: the brand's green at its top, no Lemongrass glow
+   (on Narai Green that reads as mud) */
+html[data-palette='narai'].dark .sidebar::before {
     background:
-        radial-gradient(70% 38% at 50% -6%, rgba(255, 214, 150, 0.06), transparent 70%),
-        var(--glass-panel) !important;
+        radial-gradient(90% 38% at 0% 0%, rgba(42, 74, 18, 0.5), transparent 70%),
+        var(--sidebar-glass);
 }
 
 /* ── Backdrop and the two panels ──────────────────────────────────────── */

@@ -191,7 +191,7 @@ html[data-palette='narai']:not(.dark) .board-sheet {
 }
 
 html[data-palette='narai'].dark .board-sheet {
-    --color-bg-canvas: 92 20% 16.7%;   /* the paper of the ladder (variables.css) */
+    --color-bg-canvas: 92 73% 14.5%;   /* the paper of the ladder (variables.css) */
 }
 
 /* Cards rest lifted and gather a little more shadow on hover, without moving */

@@ -302,8 +302,7 @@ html[data-palette='narai'] .sidebar .tree-node-parent.active {
     box-shadow: inset 0 0 0 1px rgba(255, 239, 210, 0.10);
 }
 
-html[data-palette='narai'] .sidebar :is(.tree-sidebar-item, .sidebar-item, .nhg-dash__board).active,
-html[data-palette='narai'] .sidebar .nhg-dash__board.is-active {
+html[data-palette='narai'] .sidebar :is(.tree-sidebar-item, .sidebar-item).active {
     background: linear-gradient(135deg, rgba(255, 239, 210, 0.20) 0%, rgba(255, 239, 210, 0.10) 100%) !important;
     color: #FFEFD2 !important;
     border-radius: 10px;

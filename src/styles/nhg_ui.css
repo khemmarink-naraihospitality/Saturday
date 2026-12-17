@@ -130,27 +130,151 @@ html[data-palette='narai'] .sidebar .sidebar-nav-item > svg {
     transition: transform 140ms var(--nhg-ease);
 }
 
-.nhg-dash__head.is-open .nhg-dash__chevron {
-    transform: rotate(90deg);
+.nhg-dash__head.is-open {
+    background: hsl(var(--color-bg-surface-hover));
 }
 
-/* The open list hangs off a hairline under its heading's icon */
-.nhg-dash__list {
-    position: relative;
+.nhg-dash__head.is-open .nhg-dash__chevron {
+    transform: translateX(2px);
+    color: hsl(var(--color-text-secondary));
+}
+
+/* The card a shortcut opens beside the sidebar (Flyout in SidebarDashboard.tsx).
+   It sits on the body, so it takes the page's tokens, not the sidebar's. */
+.nhg-flyout {
+    position: fixed;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    width: 320px;
+    max-width: calc(100vw - 32px);
+    padding: 8px;
+    color: hsl(var(--color-text-primary));
+    animation: nhg-flyout-in 140ms var(--nhg-ease);
+}
+
+@keyframes nhg-flyout-in {
+    from { opacity: 0; transform: translateX(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+.nhg-flyout__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px 10px;
+}
+
+.nhg-flyout__icon {
+    flex-shrink: 0;
+    color: hsl(var(--color-text-secondary));
+}
+
+.nhg-flyout__title {
+    flex: 1;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: hsl(var(--color-text-secondary));
+}
+
+.nhg-flyout__count {
+    font-size: 11px;
+    color: hsl(var(--color-text-tertiary));
+    font-variant-numeric: tabular-nums;
+}
+
+.nhg-flyout__search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+    padding: 7px 10px;
+    border: 1px solid hsl(var(--color-border));
+    border-radius: 10px;
+    color: hsl(var(--color-text-tertiary));
+}
+
+.nhg-flyout__search input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: hsl(var(--color-text-primary));
+    font: inherit;
+    font-size: 13px;
+}
+
+.nhg-flyout__list {
     display: flex;
     flex-direction: column;
     gap: 1px;
-    padding: 2px 0 8px 20px;
+    overflow-y: auto;
+    min-height: 0;
 }
 
-.nhg-dash__list::before {
-    content: '';
-    position: absolute;
-    left: 15px;
-    top: 2px;
-    bottom: 8px;
-    width: 1px;
-    background: hsl(var(--color-border));
+.nhg-flyout__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 8px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: hsl(var(--color-text-primary));
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 140ms var(--nhg-ease);
+}
+
+.nhg-flyout__item:hover,
+.nhg-flyout__item:focus-visible {
+    background: hsl(var(--color-bg-surface-hover));
+    outline: none;
+}
+
+.nhg-flyout__item.is-active {
+    background: var(--color-nav-accent-bg);
+    color: var(--color-nav-accent);
+}
+
+.nhg-flyout__item-icon {
+    flex-shrink: 0;
+    color: hsl(var(--color-text-secondary));
+}
+
+.nhg-flyout__item-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.nhg-flyout__item-title,
+.nhg-flyout__item-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nhg-flyout__item-title {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.nhg-flyout__item-sub {
+    font-size: 11px;
+    color: hsl(var(--color-text-tertiary));
+}
+
+.nhg-flyout__empty {
+    padding: 6px 8px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: hsl(var(--color-text-tertiary));
 }
 
 /* An open Space Folder draws the same line down its boards, under the
@@ -175,74 +299,6 @@ html[data-palette='narai'] .sidebar .tree-node-children > .tree-node-leaf {
 /* …stopping above the "+ Add" row, whose plus sits where the line would run */
 html[data-palette='narai'] .sidebar .tree-node-children:has(> .tree-node-leaf.last-child)::before {
     bottom: 43px;
-}
-
-.nhg-dash__board {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding: 5px 8px;
-    border: none;
-    border-radius: 9px;
-    background: transparent;
-    color: hsl(var(--color-text-secondary));
-    font: inherit;
-    font-size: 13px;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 140ms var(--nhg-ease), color 140ms var(--nhg-ease);
-}
-
-.nhg-dash__board:hover {
-    background: hsl(var(--color-bg-surface-hover));
-    color: hsl(var(--color-text-primary));
-}
-
-.nhg-dash__board.is-active {
-    background: var(--color-nav-accent-bg);
-    color: var(--color-nav-accent);
-    font-weight: 500;
-}
-
-.nhg-dash__board-icon {
-    flex-shrink: 0;
-}
-
-.nhg-dash__board-title {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.nhg-dash__empty {
-    padding: 4px 8px 2px;
-    font-size: 12px;
-    line-height: 1.45;
-    color: hsl(var(--color-text-tertiary));
-}
-
-.nhg-dash__more {
-    align-self: flex-start;
-    margin: 4px 0 0 8px;
-    padding: 2px 0;
-    border: none;
-    background: none;
-    color: hsl(var(--color-text-secondary));
-    font: inherit;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-}
-
-.nhg-dash__more:hover {
-    color: hsl(var(--color-text-primary));
-    text-decoration: underline;
-    text-underline-offset: 3px;
 }
 
 /* ── Sidebar: Space Folders ────────────────────────────────────────────── */
@@ -580,8 +636,12 @@ html[data-palette='narai'] :is(svg.lucide, svg[stroke='currentColor']):is([width
 @media (prefers-reduced-motion: reduce) {
     .nhg-dash__chevron,
     .nhg-dash__head,
-    .nhg-dash__board {
+    .nhg-flyout__item {
         transition: none;
+    }
+
+    .nhg-flyout {
+        animation: none;
     }
 }
 

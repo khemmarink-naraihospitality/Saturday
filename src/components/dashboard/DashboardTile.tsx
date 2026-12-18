@@ -27,7 +27,7 @@ export const DashboardTile = ({ id, span, height, heightIsMin = false, minSpan, 
     className?: string;
     /** The phone: one column, nothing to drag or resize. */
     fixed?: boolean;
-    onResize: (next: { span: number; height: number }) => void;
+    onResize: (next: { span: number; height?: number }) => void;
     children: ReactNode;
 }) => {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
@@ -45,7 +45,12 @@ export const DashboardTile = ({ id, span, height, heightIsMin = false, minSpan, 
         touchAction: fixed ? undefined : 'none',
     };
 
-    const startResize = (e: ReactPointerEvent<HTMLDivElement>) => {
+    /**
+     * Sizing from an edge or the corner. `x` is which side moves the width (the right edge and the
+     * corner grow it to the right, the left edge to the left; either way it snaps to whole
+     * columns), `y` whether the height follows the pointer (the bottom edge and the corner).
+     */
+    const startResize = (x: 'left' | 'right' | null, y: boolean) => (e: ReactPointerEvent<HTMLDivElement>) => {
         e.preventDefault();
         e.stopPropagation();
         const handle = e.currentTarget;
@@ -61,19 +66,26 @@ export const DashboardTile = ({ id, span, height, heightIsMin = false, minSpan, 
         // Sized straight on the DOM node while the pointer moves (once a frame);
         // React only hears about the result on release.
         let frame = 0;
-        let latest = { span: spanFor(startW), height: startH };
+        let latest: { span: number; height?: number } = { span, height };
         const move = (ev: PointerEvent) => {
-            latest = { span: spanFor(startW + ev.clientX - startX), height: Math.max(MIN_TILE_HEIGHT, Math.round(startH + ev.clientY - startY)) };
+            const dx = ev.clientX - startX;
+            latest = {
+                span: x === 'right' ? spanFor(startW + dx) : x === 'left' ? spanFor(startW - dx) : span,
+                height: y ? Math.max(MIN_TILE_HEIGHT, Math.round(startH + ev.clientY - startY)) : height,
+            };
             if (frame) return;
             frame = requestAnimationFrame(() => {
                 frame = 0;
                 el.style.gridColumn = `span ${latest.span}`;
-                if (heightIsMin) el.style.minHeight = `${latest.height}px`;
-                else el.style.height = `${latest.height}px`;
+                if (y && latest.height) {
+                    if (heightIsMin) el.style.minHeight = `${latest.height}px`;
+                    else el.style.height = `${latest.height}px`;
+                }
             });
         };
         const prevTransition = el.style.transition;
         const prevSelect = document.body.style.userSelect;
+        const prevCursor = document.body.style.cursor;
         const end = () => {
             cancelAnimationFrame(frame);
             handle.removeEventListener('pointermove', move);
@@ -81,10 +93,12 @@ export const DashboardTile = ({ id, span, height, heightIsMin = false, minSpan, 
             handle.removeEventListener('pointercancel', end);
             el.style.transition = prevTransition;
             document.body.style.userSelect = prevSelect;
-            onResize(latest);
+            document.body.style.cursor = prevCursor;
+            if (latest.span !== span || latest.height !== height) onResize(latest);
         };
         el.style.transition = 'none';
         document.body.style.userSelect = 'none';
+        document.body.style.cursor = getComputedStyle(handle).cursor;
         handle.addEventListener('pointermove', move);
         handle.addEventListener('pointerup', end);
         handle.addEventListener('pointercancel', end);
@@ -102,7 +116,10 @@ export const DashboardTile = ({ id, span, height, heightIsMin = false, minSpan, 
                     <div className="sd-tile__grip" {...attributes} {...listeners} title="Drag to move" aria-label="Drag to move">
                         <GripVertical size={14} />
                     </div>
-                    <div className="sd-tile__resize" onPointerDown={startResize} title="Drag to resize" />
+                    <div className="sd-tile__edge sd-tile__edge--left" onPointerDown={startResize('left', false)} title="Drag to resize" />
+                    <div className="sd-tile__edge sd-tile__edge--right" onPointerDown={startResize('right', false)} title="Drag to resize" />
+                    <div className="sd-tile__edge sd-tile__edge--bottom" onPointerDown={startResize(null, true)} title="Drag to resize" />
+                    <div className="sd-tile__resize" onPointerDown={startResize('right', true)} title="Drag to resize" />
                 </>
             )}
         </div>

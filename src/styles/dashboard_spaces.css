@@ -84,6 +84,19 @@
     opacity: 0; transition: opacity 0.18s; border-bottom-right-radius: 6px;
     background: linear-gradient(135deg, transparent 0 55%, hsl(var(--color-text-tertiary)) 55% 62%, transparent 62% 72%, hsl(var(--color-text-tertiary)) 72% 79%, transparent 79%);
 }
+/* The sides and the bottom size the block too: a thin bar shows where the pointer can take hold. */
+.sd-tile__edge { position: absolute; z-index: 19; touch-action: none; }
+.sd-tile__edge--left, .sd-tile__edge--right { top: 18px; bottom: 18px; width: 12px; cursor: ew-resize; }
+.sd-tile__edge--left { left: -8px; }
+.sd-tile__edge--right { right: -8px; }
+.sd-tile__edge--bottom { left: 18px; right: 18px; bottom: -8px; height: 12px; cursor: ns-resize; }
+.sd-tile__edge::after {
+    content: ''; position: absolute; border-radius: 999px; background: #A76400;
+    opacity: 0; transition: opacity 0.15s;
+}
+.sd-tile__edge--left::after, .sd-tile__edge--right::after { top: 50%; left: 4px; width: 4px; height: 36px; transform: translateY(-50%); }
+.sd-tile__edge--bottom::after { left: 50%; top: 4px; height: 4px; width: 36px; transform: translateX(-50%); }
+.sd-tile__edge:hover::after, .sd-tile__edge:active::after { opacity: 0.85; }
 .sd-tile:hover > .sd-tile__grip, .sd-tile:hover > .sd-tile__resize,
 .sd-tile__grip:focus-visible { opacity: 1; }
 html .sd-card.is-alert ~ .sd-tile__grip, html .sd-card.is-alert ~ .sd-tile__resize { color: #FFEFD2; }
@@ -158,12 +171,12 @@ html .sd-card.is-alert .sd-card__title { color: #FFEFD2; }
 @container (max-width: 1000px) {
     .sd-tile { grid-column: span 6 !important; }
     .sd-tile--timeline, .sd-tile--activity { grid-column: 1 / -1 !important; }
-    .sd-tile__resize { display: none; }
+    .sd-tile__resize, .sd-tile__edge { display: none; }
 }
 @container (max-width: 640px) {
     .sd__tiles { grid-template-columns: minmax(0, 1fr); }
     .sd-tile { grid-column: 1 / -1 !important; height: auto !important; }
-    .sd-tile__grip, .sd-tile__resize { display: none; }
+    .sd-tile__grip, .sd-tile__resize, .sd-tile__edge { display: none; }
     .sd__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .sd__title { font-size: 28px; }
     .sd-kpi { padding: 14px 16px; }

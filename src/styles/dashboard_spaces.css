@@ -25,7 +25,26 @@
     letter-spacing: -0.01em;
     color: hsl(var(--color-text-primary));
 }
-.sd__count { font-size: 12.5px; color: hsl(var(--color-text-secondary)); }
+.sd__count { font-size: 12.5px; color: hsl(var(--color-text-secondary)); white-space: nowrap; }
+.sd__head { min-width: 0; flex-wrap: wrap; }
+.sd__title { overflow-wrap: anywhere; }
+/* The folder's name, renamed in place by its owners and admins */
+.sd__title-btn {
+    display: inline-flex; align-items: center; gap: 10px; min-width: 0;
+    background: none; border: 0; padding: 0 6px; margin: 0 -6px; border-radius: 10px;
+    text-align: left; cursor: text;
+}
+.sd__title-btn:hover { background: rgba(21, 42, 0, 0.06); }
+.sd__title-btn:focus-visible { outline: 2px solid #A76400; outline-offset: 2px; }
+.sd__title-pencil { flex-shrink: 0; opacity: 0; color: hsl(var(--color-text-tertiary)); transition: opacity 0.15s; }
+.sd__title-btn:hover .sd__title-pencil, .sd__title-btn:focus-visible .sd__title-pencil { opacity: 1; }
+.sd__title-input {
+    min-width: 0; width: min(100%, 640px); padding: 0 6px; margin: 0 -6px;
+    background: hsl(var(--paper, 42 100% 98%)); border: 1px solid rgba(21, 42, 0, 0.22); border-radius: 10px; outline: none;
+}
+.sd__title-input:focus { border-color: #A76400; box-shadow: 0 0 0 3px rgba(167, 100, 0, 0.15); }
+.sd__title-error { font-size: 12.5px; color: #B8431C; }
+@media (hover: none) { .sd__title-pencil { opacity: 1; } }
 
 /* ── Totals ── */
 .sd__kpis { grid-area: kpis; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }

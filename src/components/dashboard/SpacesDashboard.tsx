@@ -1,8 +1,8 @@
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { DashboardTile, type TileSize } from './DashboardTile';
-import { AlertTriangle, CheckCircle2, Clock3, ListChecks } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock3, ListChecks, Pencil } from 'lucide-react';
 import { computeSpaceStats, initialsOf, type DashColumn, type DashItem, type SpaceStat } from '../../lib/spacesDashboard';
 import { todayDay } from '../../lib/formula/engine';
 import { useTerms } from '../../lib/terms';
@@ -90,7 +90,68 @@ const SpaceCard = ({ stat, alert, onOpen }: { stat: SpaceStat; alert: boolean; o
     );
 };
 
-export const SpacesDashboard = ({ boards, items, columns, memberNames, isLoading, layout, onLayout, fixed, renderTimeline, activity, onOpenBoard }: {
+/**
+ * The Space Folder's name as the page's title. Owners and admins click it (or its pencil) to rename
+ * it in place: Enter or leaving the field saves, Escape puts it back.
+ */
+const FolderTitle = ({ title, canRename, onRename }: { title: string; canRename: boolean; onRename: (next: string) => Promise<void> }) => {
+    const t = useTerms();
+    const [editing, setEditing] = useState(false);
+    const [draft, setDraft] = useState(title);
+    const [error, setError] = useState<string | null>(null);
+    const input = useRef<HTMLInputElement | null>(null);
+    useEffect(() => { if (!editing) setDraft(title); }, [title, editing]);
+    useEffect(() => { if (editing) input.current?.select(); }, [editing]);
+
+    const finish = async (save: boolean) => {
+        setEditing(false);
+        const next = draft.trim();
+        if (!save || !next || next === title) { setDraft(title); return; }
+        try {
+            setError(null);
+            await onRename(next);
+        } catch {
+            setError(`The ${t.workspace} could not be renamed.`);
+        }
+    };
+
+    if (editing) {
+        return (
+            <input
+                ref={input}
+                className="sd__title sd__title-input"
+                value={draft}
+                maxLength={120}
+                aria-label={`${t.Workspace} name`}
+                onChange={e => setDraft(e.target.value)}
+                onBlur={() => finish(true)}
+                onKeyDown={e => {
+                    if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); }
+                    if (e.key === 'Escape') { e.preventDefault(); setDraft(title); setEditing(false); }
+                }}
+            />
+        );
+    }
+    return (
+        <>
+            {canRename ? (
+                <button type="button" className="sd__title sd__title-btn" onClick={() => setEditing(true)} title={`Rename ${t.workspace}`}>
+                    <span>{title}</span>
+                    <Pencil size={16} className="sd__title-pencil" aria-hidden="true" />
+                </button>
+            ) : (
+                <h2 className="sd__title">{title}</h2>
+            )}
+            {error && <span className="sd__title-error" role="alert">{error}</span>}
+        </>
+    );
+};
+
+export const SpacesDashboard = ({ folderTitle, canRename, onRename, boards, items, columns, memberNames, isLoading, layout, onLayout, fixed, renderTimeline, activity, onOpenBoard }: {
+    /** The Space Folder's name, the page's title. */
+    folderTitle: string;
+    canRename: boolean;
+    onRename: (next: string) => Promise<void>;
     boards: { id: string; title: string }[];
     items: DashItem[];
     columns: DashColumn[];
@@ -152,7 +213,7 @@ export const SpacesDashboard = ({ boards, items, columns, memberNames, isLoading
     return (
         <div className="sd"><div className="sd__grid">
             <div className="sd__head">
-                <h2 className="sd__title">{`${t.Boards}`}</h2>
+                <FolderTitle title={folderTitle} canRename={canRename} onRename={onRename} />
                 <span className="sd__count">{`${boards.length} ${boards.length === 1 ? t.board : t.boards}`}</span>
             </div>
 

@@ -336,7 +336,12 @@ export const createWorkspaceSlice: StateCreator<
     renameWorkspace: async (id, newTitle) => {
         const oldTitle = get().workspaces.find(w => w.id === id)?.title;
         set(state => ({ workspaces: state.workspaces.map(w => w.id === id ? { ...w, title: newTitle } : w) }));
-        await supabase.from('workspaces').update({ title: newTitle }).eq('id', id);
+        // .select() so a write RLS refuses (0 rows) counts as a failure too, not only an error.
+        const { data, error } = await supabase.from('workspaces').update({ title: newTitle }).eq('id', id).select('id');
+        if (error || !data || data.length === 0) {
+            set(state => ({ workspaces: state.workspaces.map(w => w.id === id && w.title === newTitle ? { ...w, title: oldTitle ?? w.title } : w) }));
+            throw error || new Error('Not allowed to rename this space folder');
+        }
         if (oldTitle && oldTitle !== newTitle) {
             get().logActivity('workspace_renamed', 'workspace', id, { old_title: oldTitle, new_title: newTitle });
         }

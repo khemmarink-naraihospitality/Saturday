@@ -629,41 +629,6 @@ html[data-palette='narai'] .app-popup--bare .app-popup__body :is([style*="backgr
     background-color: transparent !important;
 }
 
-/* Contact Support Team: the form in the popup (popup.css has the frame) */
-html[data-palette='narai'] .app-support {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding-top: 12px;
-}
-
-html[data-palette='narai'] .app-support__form {
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-    border: 1px solid var(--paper-edge);
-    border-radius: 14px;
-    background: #fff;
-}
-
-html[data-palette='narai'] .app-support__open {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: hsl(var(--color-text-secondary));
-    text-underline-offset: 3px;
-}
-
-html[data-palette='narai'] .app-support__open:hover {
-    color: hsl(var(--color-text-primary));
-    text-decoration: underline;
-}
-
 /* The comment editor: its attach row (@, attach, emoji, Drive) sits at the end
    of the formatting toolbar instead of under the text, and GIF is left out.
    The toolbar keeps room for it so the two never overlap. */
@@ -703,26 +668,6 @@ html[data-palette='narai'] .rte-toolbar {
 html[data-palette='narai'] .app-popup:focus,
 html[data-palette='narai'] .app-popup:focus-visible {
     outline: none !important;
-}
-
-/* Contact Support Team: the popup is the form itself, edge to edge */
-html[data-palette='narai'] .app-support--frame .app-support__form {
-    border: none;
-    border-radius: 0;
-    background: #f0ebf8;
-}
-
-html[data-palette='narai'] .app-support--frame .app-support__open {
-    align-self: stretch;
-    justify-content: center;
-    padding: 8px 12px;
-    background: hsl(var(--paper));
-    border-top: 1px solid var(--paper-edge);
-}
-
-html[data-palette='narai'] .app-support.app-support--frame {
-    padding: 0;
-    gap: 0;
 }
 
 /* Sharing a space or folder in dark mode. RoleSelector, MembersList and

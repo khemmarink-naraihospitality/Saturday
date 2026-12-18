@@ -116,93 +116,12 @@
     max-width: 860px !important;
 }
 
-.app-support {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding-top: 12px;
-}
-
-.app-support__form {
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-    border: 1px solid hsl(var(--color-border));
-    border-radius: 10px;
-    background: #fff;
-}
-
-.app-support__open {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: hsl(var(--color-text-secondary));
-    text-underline-offset: 3px;
-}
-
-.app-support__open:hover {
-    color: hsl(var(--color-text-primary));
-    text-decoration: underline;
-}
-
 @keyframes app-popup-fade { from { opacity: 0; } }
 @keyframes app-popup-rise { from { opacity: 0; transform: translateY(12px) scale(0.985); } }
 
 @media (prefers-reduced-motion: reduce) {
     .app-popup-veil, .app-popup { animation: none; }
     .app-popup-veil.is-closing { transition: none; }
-}
-
-/* Contact Support Team: the popup is the form itself */
-.app-popup--bare:has(.app-support--frame) {
-    height: min(92vh, 1040px);
-    max-width: 680px;
-}
-
-.app-support--frame {
-    position: relative;
-    padding: 0;
-    gap: 0;
-    height: 100%;
-}
-
-.app-support--frame .app-support__form {
-    border: none;
-    border-radius: 0;
-    background: #f0ebf8; /* the form's own page colour, so there is no flash while it loads */
-}
-
-.app-support__close {
-    position: absolute;
-    top: 10px;
-    right: 14px;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #3c4043;
-    background: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-    z-index: 2;
-}
-
-.app-support__close:hover {
-    background: #fff;
-}
-
-.app-support--frame .app-support__open {
-    align-self: stretch;
-    justify-content: center;
-    padding: 8px 12px;
-    background: hsl(var(--color-bg-surface));
-    border-top: 1px solid hsl(var(--color-border));
 }
 
 /* Google's file picker (Drive attach) builds its own dialog with z-index 1000, which

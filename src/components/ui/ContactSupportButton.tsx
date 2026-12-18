@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react';
-import { ClipboardPenLine, ExternalLink, X } from 'lucide-react';
+import { ClipboardPenLine, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PopupPanel } from './PopupPanel';
 
-// The support request form (a Google Form); NHG shows it inside a popup
+// The support request form (a Google Form): the button opens it in a new tab
+// (18-Dec-2026, user request: the popup it used to open in made people press
+// "Fill out form" a second time to get to the form itself)
 const SUPPORT_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSej_72lQitnkvE18rIHRwtkBud6fe5Hn48pRWCnbpFlmETQSg/viewform?usp=header';
 
 export const ContactSupportButton = () => {
     const [isVisible, setIsVisible] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
-    const [showForm, setShowForm] = useState(false);
 
     useEffect(() => {
         // Show after a slight delay for better UX
@@ -25,28 +25,11 @@ export const ContactSupportButton = () => {
     };
 
     const handleClick = () => {
-        setShowForm(true);
+        window.open(SUPPORT_FORM, '_blank', 'noopener,noreferrer');
     };
 
     return (
         <>
-        {/* The popup is the form's own size: just the form, a close button over its corner
-            and a small link underneath in case the form does not load in the frame */}
-        <PopupPanel isOpen={showForm} bare onClose={() => setShowForm(false)} title="Contact Support Team" width={680}>
-            <div className="app-support app-support--frame">
-                <iframe
-                    className="app-support__form"
-                    title="Contact Support Team — request form"
-                    src={SUPPORT_FORM.replace('usp=header', 'embedded=true')}
-                />
-                <button type="button" className="app-support__close" onClick={() => setShowForm(false)} aria-label="Close">
-                    <X size={18} />
-                </button>
-                <a className="app-support__open" href={SUPPORT_FORM} target="_blank" rel="noopener noreferrer">
-                    Form not loading? Open it in a new tab <ExternalLink size={13} aria-hidden="true" />
-                </a>
-            </div>
-        </PopupPanel>
         <AnimatePresence>
             {isVisible && (
                 <motion.div

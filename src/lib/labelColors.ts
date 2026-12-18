@@ -56,8 +56,50 @@ export const LABEL_PALETTE: readonly LabelBrand[] = [
     },
 ];
 
-/** Every colour the pickers offer, brand by brand, each colour's shades together. */
-export const LABEL_COLORS: string[] = LABEL_PALETTE.flatMap(b => b.colors.flatMap(c => [...c.shades]));
+/**
+ * The wider set offered under the brands ("More colours"): the grid the pickers
+ * showed before the brand palette, kept at the user's request (18-Dec-2026) so
+ * there is plenty to choose from. Ordered by hue family, 10 steps each, so its
+ * 10-column grid reads as a spectrum.
+ */
+export const MORE_LABEL_COLORS = [
+    // Reds
+    '#FF1744', '#E53935', '#C62828', '#B71C1C', '#FF5252',
+    '#FF6B6B', '#FF8A80', '#FFCDD2', '#D32F2F', '#FC3F82',
+    // Pinks / Magentas
+    '#E91E63', '#C2185B', '#AD1457', '#880E4F', '#F06292',
+    '#FF4081', '#FF80AB', '#F48FB1', '#F8BBD9', '#FF6CE8',
+    // Oranges
+    '#FF5722', '#F4511E', '#BF360C', '#E64A19', '#FF7043',
+    '#FF6D00', '#FF9800', '#F57C00', '#FFAB40', '#FFCCBC',
+    // Yellows / Ambers
+    '#FFC107', '#FFB300', '#FF8F00', '#FF6F00', '#FFCA28',
+    '#FFD740', '#F9A825', '#F57F17', '#FFF176', '#FFF9C4',
+    // Lime / Yellow-Greens
+    '#CDDC39', '#C0CA33', '#AFB42B', '#9E9D24', '#D4E157',
+    '#92BF0A', '#8BC34A', '#7CB342', '#689F38', '#C5E1A5',
+    // Greens
+    '#4CAF50', '#43A047', '#388E3C', '#2E7D32', '#1B5E20',
+    '#00C853', '#69F0AE', '#00E676', '#A5D6A7', '#C8E6C9',
+    // Teals / Cyans
+    '#009688', '#00897B', '#00796B', '#00695C', '#006064',
+    '#00BCD4', '#00ACC1', '#0097A7', '#26C6DA', '#B2EBF2',
+    // Blues
+    '#2196F3', '#1E88E5', '#1976D2', '#1565C0', '#0D47A1',
+    '#448AFF', '#82B1FF', '#0288D1', '#0277BD', '#BBDEFB',
+    // Purples / Violets
+    '#9C27B0', '#8E24AA', '#7B1FA2', '#6A1B9A', '#4A148C',
+    '#7C3FE4', '#673AB7', '#7E57C2', '#B39DDB', '#EDE7F6',
+    // Neutrals / Grays
+    '#607D8B', '#546E7A', '#455A64', '#37474F', '#263238',
+    '#9E9E9E', '#757575', '#616161', '#424242', '#1A1728',
+];
+
+/** Every colour the pickers offer: the brands' shades, then the wider set. */
+export const LABEL_COLORS: string[] = [
+    ...LABEL_PALETTE.flatMap(b => b.colors.flatMap(c => [...c.shades])),
+    ...MORE_LABEL_COLORS,
+];
 
 
 /**
@@ -196,9 +238,9 @@ export const GROUP_COLORS = [
 export const PALETTE_WIDTH = 252;
 export const PALETTE_HEIGHT = 220;
 
-/** The label colour grid's popover (LabelPalette: three brands of 3-shade columns) */
-export const LABEL_PALETTE_WIDTH = 212;
-export const LABEL_PALETTE_HEIGHT = 320;
+/** The label colour grid's popover (LabelPalette: three brands of 3-shade columns, then More colours) */
+export const LABEL_PALETTE_WIDTH = 252;
+export const LABEL_PALETTE_HEIGHT = 560;
 
 /**
  * Places the palette popover next to the swatch that opened it, flipping above

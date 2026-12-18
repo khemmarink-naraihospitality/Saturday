@@ -1365,8 +1365,8 @@ button.fx-join--or {
 }
 
 .fx-palette {
-    display: flex;
-    justify-content: center;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
 }
 
 /* Result format: a panel under the formula box (Calculate), a section

@@ -26,7 +26,6 @@ export const BoardHeader = ({ boardId }: BoardHeaderProps) => {
     const board = boards.find(b => b.id === boardId);
     // NHG: a small "Folder · Space" line above the title
     const newUi = useNewUi();
-    const workspaceTitle = useBoardStore(state => state.workspaces.find(w => w.id === board?.workspaceId)?.title);
 
     // Permission Hook
     const { can } = usePermission();
@@ -139,7 +138,6 @@ export const BoardHeader = ({ boardId }: BoardHeaderProps) => {
                 <div style={{ minWidth: 0, flex: '1 1 auto' }}>
                     {(
                         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                            {newUi && <span className="nhg-eyebrow">{`${workspaceTitle || t.Workspace} · ${t.Board}`}</span>}
                             {isEditing ? (
                                 // Same face, size and place as the title it replaces, so nothing moves while editing
                                 <input

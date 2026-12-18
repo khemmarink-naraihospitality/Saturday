@@ -6,7 +6,8 @@ import {
 } from 'lucide-react';
 import type { Column, ColumnType } from '../../types';
 import type { FormulaDisplay } from '../../lib/formula';
-import { LABEL_COLORS } from '../../lib/labelColors';
+import { LABEL_PALETTE_WIDTH } from '../../lib/labelColors';
+import { LabelPalette } from '../common/LabelPalette';
 import { tintLabel, LABEL_TEXT } from '../../lib/labelTint';
 import { StatusPill } from '../common/StatusPill';
 
@@ -114,20 +115,9 @@ export const ColorButton = ({ color, onChange, label = 'Label colour' }: { color
                 <span className="fx-color-btn__dot" style={{ backgroundColor: tintLabel(color) }} />
             </button>
             {open && (
-                <Popover anchor={button.current} onClose={() => setOpen(false)} width={236}>
-                    <div className="fx-palette" role="listbox" aria-label={label}>
-                        {LABEL_COLORS.map(c => (
-                            <button
-                                key={c}
-                                type="button"
-                                role="option"
-                                aria-selected={c.toLowerCase() === color.toLowerCase()}
-                                className={`fx-palette__swatch${c.toLowerCase() === color.toLowerCase() ? ' is-on' : ''}`}
-                                style={{ backgroundColor: tintLabel(c) }}
-                                onClick={() => { onChange(c); setOpen(false); }}
-                                title={c}
-                            />
-                        ))}
+                <Popover anchor={button.current} onClose={() => setOpen(false)} width={LABEL_PALETTE_WIDTH}>
+                    <div className="fx-palette">
+                        <LabelPalette value={color} onPick={c => { onChange(c); setOpen(false); }} />
                     </div>
                 </Popover>
             )}

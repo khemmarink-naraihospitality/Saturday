@@ -2,7 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Plus, Trash2, Check, Edit2, PaintBucket } from 'lucide-react';
 import { useBoardStore } from '../../store/useBoardStore';
-import { LABEL_COLORS, nextLabelColor, nextUniqueLabel, palettePosition, PALETTE_WIDTH } from '../../lib/labelColors';
+import { LABEL_PALETTE_HEIGHT, LABEL_PALETTE_WIDTH, nextLabelColor, nextUniqueLabel, palettePosition } from '../../lib/labelColors';
+import { LabelPalette } from '../common/LabelPalette';
 import { tintLabel, LABEL_TEXT } from '../../lib/labelTint';
 
 interface DropdownPickerProps {
@@ -54,7 +55,7 @@ export const DropdownPicker = ({ columnId, options, currentValue = [], position,
             setColorPicker(null);
             return;
         }
-        setColorPicker({ optionId, ...palettePosition(swatch) });
+        setColorPicker({ optionId, ...palettePosition(swatch, LABEL_PALETTE_WIDTH, LABEL_PALETTE_HEIGHT) });
     };
 
     // Focus the freshly added label so the user is typing its name immediately,
@@ -338,38 +339,22 @@ export const DropdownPicker = ({ columnId, options, currentValue = [], position,
                                 position: 'fixed',
                                 top: colorPicker.top,
                                 left: colorPicker.left,
-                                backgroundColor: 'white',
+                                backgroundColor: 'hsl(var(--color-bg-surface))',
                                 border: '1px solid hsl(var(--color-border))',
-                                borderRadius: '6px',
-                                padding: '8px',
-                                display: 'grid',
-                                gridTemplateColumns: 'repeat(10, 1fr)',
-                                gap: '4px',
+                                borderRadius: '10px',
+                                padding: '10px',
                                 boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
                                 zIndex: 10000,
-                                width: `${PALETTE_WIDTH}px`
+                                width: `${LABEL_PALETTE_WIDTH}px`
                             }}
                         >
-                            {(() => {
-                                const current = options.find(o => o.id === colorPicker.optionId);
-                                return LABEL_COLORS.map(c => (
-                                    <div
-                                        key={c}
-                                        onClick={() => {
-                                            updateColumnOption(columnId, colorPicker.optionId, { color: c });
-                                            setColorPicker(null);
-                                        }}
-                                        style={{
-                                            width: '18px',
-                                            height: '18px',
-                                            backgroundColor: tintLabel(c),
-                                            borderRadius: '3px',
-                                            cursor: 'pointer',
-                                            border: current?.color === c ? '2px solid #333' : '1px solid rgba(0,0,0,0.1)'
-                                        }}
-                                    />
-                                ));
-                            })()}
+                            <LabelPalette
+                                value={options.find(o => o.id === colorPicker.optionId)?.color}
+                                onPick={c => {
+                                    updateColumnOption(columnId, colorPicker.optionId, { color: c });
+                                    setColorPicker(null);
+                                }}
+                            />
                         </div>,
                         document.body
                     )}

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useBoardStore } from '../../../store/useBoardStore';
-import { LABEL_COLORS, nextLabelColor, nextUniqueLabel } from '../../../lib/labelColors';
+import { nextLabelColor, nextUniqueLabel } from '../../../lib/labelColors';
+import { LabelPalette } from '../../../components/common/LabelPalette';
 import type { Column } from '../../../types';
-import { tintLabel, LABEL_TEXT } from '../../../lib/labelTint';
+import { tintLabel } from '../../../lib/labelTint';
 
 /**
  * A column's labels, editable: rename, recolour from the shared palette
@@ -92,24 +93,16 @@ export const LabelsEditor = ({ column }: { column: Column }) => {
                         )}
                     </div>
                     {paletteFor === option.id && (
-                        <div className="m-palette" role="listbox" aria-label="Colours">
-                            {LABEL_COLORS.map(color => (
-                                <button
-                                    key={color}
-                                    type="button"
-                                    role="option"
-                                    aria-selected={option.color === color}
-                                    aria-label={color}
-                                    className="m-palette__swatch"
-                                    style={{ backgroundColor: tintLabel(color) }}
-                                    onClick={() => {
-                                        updateColumnOption(column.id, option.id, { color });
-                                        setPaletteFor(null);
-                                    }}
-                                >
-                                    {option.color.toLowerCase() === color.toLowerCase() && <Check size={14} strokeWidth={3} color={LABEL_TEXT} />}
-                                </button>
-                            ))}
+                        <div className="m-palette">
+                            <LabelPalette
+                                value={option.color}
+                                size={34}
+                                gap={7}
+                                onPick={color => {
+                                    updateColumnOption(column.id, option.id, { color });
+                                    setPaletteFor(null);
+                                }}
+                            />
                         </div>
                     )}
                 </div>

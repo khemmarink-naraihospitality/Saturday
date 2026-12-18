@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { Pencil, Plus, Trash2, PaintBucket } from 'lucide-react';
 import type { ColumnOption } from '../../types';
 import { useBoardStore } from '../../store/useBoardStore';
-import { LABEL_COLORS, nextUniqueLabel } from '../../lib/labelColors';
+import { LABEL_PALETTE_HEIGHT, LABEL_PALETTE_WIDTH, nextUniqueLabel, palettePosition } from '../../lib/labelColors';
+import { LabelPalette } from '../common/LabelPalette';
 import { tintLabel, LABEL_TEXT } from '../../lib/labelTint';
 import { useNewUi } from '../../lib/brand';
 import { StatusPill } from '../common/StatusPill';
@@ -100,16 +101,8 @@ export const StatusPicker = ({ columnId, options = [], onSelect, onClose, positi
             setColorPicker(null);
             return;
         }
-        const rect = swatch.getBoundingClientRect();
-        const PALETTE_WIDTH = 252;
-        const PALETTE_HEIGHT = 220;
-        // Keep it on screen: flip above the swatch when there's no room below,
-        // and pull it left when it would run past the right edge.
-        const top = rect.bottom + PALETTE_HEIGHT > window.innerHeight
-            ? Math.max(8, rect.top - PALETTE_HEIGHT - 4)
-            : rect.bottom + 4;
-        const left = Math.max(8, Math.min(rect.left, window.innerWidth - PALETTE_WIDTH - 8));
-        setColorPicker({ optionId, top, left });
+        // Kept on screen: flips above the swatch when there's no room below
+        setColorPicker({ optionId, ...palettePosition(swatch, LABEL_PALETTE_WIDTH, LABEL_PALETTE_HEIGHT) });
     };
 
     if (isEditingLabels) {
@@ -259,38 +252,22 @@ export const StatusPicker = ({ columnId, options = [], onSelect, onClose, positi
                             position: 'fixed',
                             top: colorPicker.top,
                             left: colorPicker.left,
-                            backgroundColor: 'white',
+                            backgroundColor: 'hsl(var(--color-bg-surface))',
                             border: '1px solid hsl(var(--color-border))',
-                            borderRadius: '6px',
-                            padding: '8px',
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(10, 1fr)',
-                            gap: '4px',
+                            borderRadius: '10px',
+                            padding: '10px',
                             boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
                             zIndex: 10000,
-                            width: '252px'
+                            width: `${LABEL_PALETTE_WIDTH}px`
                         }}
                     >
-                        {(() => {
-                            const opt = safeOptions.find(o => o.id === colorPicker.optionId);
-                            return LABEL_COLORS.map(c => (
-                                <div
-                                    key={c}
-                                    onClick={() => {
-                                        updateColumnOption(columnId, colorPicker.optionId, { color: c });
-                                        setColorPicker(null);
-                                    }}
-                                    style={{
-                                        width: '18px',
-                                        height: '18px',
-                                        backgroundColor: tintLabel(c),
-                                        borderRadius: '3px',
-                                        cursor: 'pointer',
-                                        border: opt?.color === c ? '2px solid #333' : '1px solid rgba(0,0,0,0.1)'
-                                    }}
-                                />
-                            ));
-                        })()}
+                        <LabelPalette
+                            value={safeOptions.find(o => o.id === colorPicker.optionId)?.color}
+                            onPick={c => {
+                                updateColumnOption(columnId, colorPicker.optionId, { color: c });
+                                setColorPicker(null);
+                            }}
+                        />
                     </div>,
                     document.body
                 )}

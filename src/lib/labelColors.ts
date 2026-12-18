@@ -7,40 +7,58 @@
  * the Dashboard's status charts an unbounded set of colours to render. Sharing
  * one list keeps the vocabulary finite and the two column types consistent.
  *
- * Ordered by hue family (10 steps each) so the grid reads as a spectrum.
+ * Since 18-Dec-2026 (user request, from the three brand guides) the colours are
+ * the group's brands: NHG (Narai Hospitality Group), Marasca and Lub d, each
+ * brand colour in three shades, darkest first. The brand's own colour is one of
+ * the three (the darkest for a very dark one, the lightest for a very light
+ * one); the others are it mixed with black or white, which keeps its hue.
+ * Lub d's White (UI only) is left out. Labels coloured before keep their colour:
+ * a stored hex is drawn as it is, whether or not it is still offered here.
  */
-export const LABEL_COLORS = [
-    // Reds
-    '#FF1744', '#E53935', '#C62828', '#B71C1C', '#FF5252',
-    '#FF6B6B', '#FF8A80', '#FFCDD2', '#D32F2F', '#FC3F82',
-    // Pinks / Magentas
-    '#E91E63', '#C2185B', '#AD1457', '#880E4F', '#F06292',
-    '#FF4081', '#FF80AB', '#F48FB1', '#F8BBD9', '#FF6CE8',
-    // Oranges
-    '#FF5722', '#F4511E', '#BF360C', '#E64A19', '#FF7043',
-    '#FF6D00', '#FF9800', '#F57C00', '#FFAB40', '#FFCCBC',
-    // Yellows / Ambers
-    '#FFC107', '#FFB300', '#FF8F00', '#FF6F00', '#FFCA28',
-    '#FFD740', '#F9A825', '#F57F17', '#FFF176', '#FFF9C4',
-    // Lime / Yellow-Greens
-    '#CDDC39', '#C0CA33', '#AFB42B', '#9E9D24', '#D4E157',
-    '#92BF0A', '#8BC34A', '#7CB342', '#689F38', '#C5E1A5',
-    // Greens
-    '#4CAF50', '#43A047', '#388E3C', '#2E7D32', '#1B5E20',
-    '#00C853', '#69F0AE', '#00E676', '#A5D6A7', '#C8E6C9',
-    // Teals / Cyans
-    '#009688', '#00897B', '#00796B', '#00695C', '#006064',
-    '#00BCD4', '#00ACC1', '#0097A7', '#26C6DA', '#B2EBF2',
-    // Blues
-    '#2196F3', '#1E88E5', '#1976D2', '#1565C0', '#0D47A1',
-    '#448AFF', '#82B1FF', '#0288D1', '#0277BD', '#BBDEFB',
-    // Purples / Violets
-    '#9C27B0', '#8E24AA', '#7B1FA2', '#6A1B9A', '#4A148C',
-    '#7C3FE4', '#673AB7', '#7E57C2', '#B39DDB', '#EDE7F6',
-    // Neutrals / Grays
-    '#607D8B', '#546E7A', '#455A64', '#37474F', '#263238',
-    '#9E9E9E', '#757575', '#616161', '#424242', '#1A1728',
+export type LabelShades = readonly [string, string, string];
+export interface LabelBrand { brand: string; colors: readonly { name: string; shades: LabelShades }[] }
+
+export const LABEL_PALETTE: readonly LabelBrand[] = [
+    {
+        brand: 'NHG',
+        colors: [
+            { name: 'Narai Green', shades: ['#152A00', '#5B6A4C', '#969F8C'] },
+            { name: 'Galangal', shades: ['#9E9482', '#CCBFA8', '#FFEFD2'] },
+            { name: 'Ginger', shades: ['#7D4B00', '#A76400', '#C89F61'] },
+            { name: 'Pomelo', shades: ['#80781B', '#AAA024', '#CAC477'] },
+            { name: 'Lemongrass', shades: ['#8B9E6F', '#B4CC8F', '#E1FFB3'] },
+            { name: 'Aubergine', shades: ['#250719', '#66515E', '#9D8F98'] },
+        ],
+    },
+    {
+        brand: 'Marasca',
+        colors: [
+            { name: 'Dark Sand', shades: ['#5A4626', '#785E32', '#AB9B80'] },
+            { name: 'Mellow Gold', shades: ['#8E7347', '#BD9A5F', '#D6C09C'] },
+            { name: 'Marasca Cherry', shades: ['#800028', '#AB0035', '#CB6182'] },
+            { name: 'Blossom', shades: ['#928583', '#BDACAA', '#ECD7D4'] },
+            { name: 'Light Sand', shades: ['#959489', '#C0BFB1', '#F0EFDD'] },
+            { name: 'Mindful Green', shades: ['#7D847D', '#A1AAA1', '#C9D5C9'] },
+            { name: 'Midnight', shades: ['#1E2638', '#28334A', '#7A818F'] },
+        ],
+    },
+    {
+        brand: 'Lub d',
+        colors: [
+            { name: 'Sky Pink', shades: ['#B46C79', '#F090A1', '#F6BAC5'] },
+            { name: 'Yellow Haze', shades: ['#A0A625', '#D6DE31', '#E6EB7F'] },
+            { name: 'Neon Green', shades: ['#2B5D37', '#397C49', '#84AE8E'] },
+            { name: 'Blue Smoke', shades: ['#005E6F', '#007E94', '#61AFBD'] },
+            { name: 'Red Sun', shades: ['#B54928', '#F26135', '#F79D82'] },
+            { name: 'Asphalt Black', shades: ['#302F26', '#6E6D67', '#A2A19D'] },
+            { name: 'Grey Concrete', shades: ['#8E8D87', '#B7B6AE', '#E5E4DA'] },
+        ],
+    },
 ];
+
+/** Every colour the pickers offer, brand by brand, each colour's shades together. */
+export const LABEL_COLORS: string[] = LABEL_PALETTE.flatMap(b => b.colors.flatMap(c => [...c.shades]));
+
 
 /**
  * Colour to hand a newly created option. Walks one colour per hue family so
@@ -48,17 +66,17 @@ export const LABEL_COLORS = [
  * arriving as neighbouring shades of the same red.
  */
 const NEW_LABEL_CYCLE = [
-    '#00C875', // green
-    '#FDB122', // amber
-    '#E2445C', // red
-    '#579BFC', // blue
-    '#A25DDC', // purple
-    '#FF5AC4', // pink
-    '#00BCD4', // cyan
-    '#7CB342', // olive
-    '#FF7043', // orange
-    '#607D8B', // slate
-];
+    '#397C49', // Neon Green (Lub d)
+    '#A76400', // Ginger (NHG)
+    '#F26135', // Red Sun (Lub d)
+    '#007E94', // Blue Smoke (Lub d)
+    '#66515E', // Aubergine, medium (NHG)
+    '#F090A1', // Sky Pink (Lub d)
+    '#AAA024', // Pomelo (NHG)
+    '#AB0035', // Marasca Cherry (Marasca)
+    '#28334A', // Midnight (Marasca)
+    '#BD9A5F', // Mellow Gold (Marasca)
+]
 
 export const nextLabelColor = (existingCount: number): string =>
     NEW_LABEL_CYCLE[existingCount % NEW_LABEL_CYCLE.length];
@@ -71,9 +89,9 @@ export const nextLabelColor = (existingCount: number): string =>
  * which is exactly the unbounded vocabulary this palette exists to prevent.
  *
  * Distance is measured in CIELAB, where equal distances look about equally
- * different, rather than in RGB, where they don't. Near-greys match only greys:
- * the palette has no light grey, and without that rule a pale grey would land on
- * a faint pastel tint rather than reading as grey.
+ * different, rather than in RGB, where they don't. Near-greys match only greys
+ * (the palette's own greys and the neutral shades), so a grey never lands on a
+ * faint tint of some colour.
  */
 const SYSTEM_COLORS = Array.from(new Set([...LABEL_COLORS, ...NEW_LABEL_CYCLE].map(c => c.toUpperCase())));
 const NEUTRAL_CHROMA = 8;
@@ -178,15 +196,19 @@ export const GROUP_COLORS = [
 export const PALETTE_WIDTH = 252;
 export const PALETTE_HEIGHT = 220;
 
+/** The label colour grid's popover (LabelPalette: three brands of 3-shade columns) */
+export const LABEL_PALETTE_WIDTH = 212;
+export const LABEL_PALETTE_HEIGHT = 320;
+
 /**
  * Places the palette popover next to the swatch that opened it, flipping above
  * when there's no room below and pulling left of the viewport edge.
  */
-export const palettePosition = (swatch: HTMLElement) => {
+export const palettePosition = (swatch: HTMLElement, width = PALETTE_WIDTH, height = PALETTE_HEIGHT) => {
     const rect = swatch.getBoundingClientRect();
-    const top = rect.bottom + PALETTE_HEIGHT > window.innerHeight
-        ? Math.max(8, rect.top - PALETTE_HEIGHT - 4)
+    const top = rect.bottom + height > window.innerHeight
+        ? Math.max(8, rect.top - height - 4)
         : rect.bottom + 4;
-    const left = Math.max(8, Math.min(rect.left, window.innerWidth - PALETTE_WIDTH - 8));
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
     return { top, left };
 };

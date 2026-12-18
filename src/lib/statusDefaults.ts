@@ -4,10 +4,11 @@ import type { ColumnOption } from '../types';
 import { newUiActive } from './brand';
 
 const FALLBACK_STATUS_OPTIONS: Omit<ColumnOption, 'id'>[] = [
-    { label: 'Default', color: '#c4c4c4' },
-    { label: 'Done', color: '#00c875' },
-    { label: 'Stuck', color: '#e2445c' },
-    { label: 'Working on it', color: '#fdab3d' }
+    // The brand palette's colours (labelColors.ts): Grey Concrete, Neon Green, Red Sun, Mellow Gold
+    { label: 'Default', color: '#B7B6AE' },
+    { label: 'Done', color: '#397C49' },
+    { label: 'Stuck', color: '#F26135' },
+    { label: 'Working on it', color: '#BD9A5F' }
 ];
 
 // NHG starts new boards on the plain words for the same states (src/lib/brand.ts);

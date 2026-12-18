@@ -1,5 +1,6 @@
 import { Menu, Home, Star } from 'lucide-react';
 import { useBoardStore } from '../../../store/useBoardStore';
+import { openShortcut } from '../../../store/useShortcutView';
 import { useAccessibleWorkspaces } from '../../../hooks/useAccessibleWorkspaces';
 import { WorkspaceIcon } from './SidebarIcons';
 import { SidebarProfile } from './SidebarProfile';
@@ -51,7 +52,7 @@ export const CollapsedSidebar = ({ onExpand }: { onExpand: () => void }) => {
 
             <button
                 className={`rail-icon-btn${activePage === 'favorites' ? ' active' : ''}`}
-                onClick={() => navigateTo('favorites')}
+                onClick={() => openShortcut('favorites')}
             >
                 <Star size={20} color="#ffcb00" fill={activePage === 'favorites' ? '#ffcb00' : 'none'} />
                 <span className="rail-tooltip">Favorites</span>

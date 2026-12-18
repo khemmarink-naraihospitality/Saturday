@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Search, Home, Star, Menu } from 'lucide-react';
 import { SidebarBoardLists } from './SidebarBoardLists';
 import { useBoardStore } from '../../../store/useBoardStore';
+import { openShortcut } from '../../../store/useShortcutView';
 import { NHG_LOGO, productName, useNewUi } from '../../../lib/brand';
 import { useTerms } from '../../../lib/terms';
 
@@ -125,7 +126,7 @@ export const SidebarHeader = ({ searchQuery, setSearchQuery, onToggleCollapse }:
                 </button>
 
                 {!newUi && <button
-                    onClick={() => navigateTo('favorites')}
+                    onClick={() => openShortcut('favorites')}
                     style={{
                         display: 'flex',
                         alignItems: 'center',

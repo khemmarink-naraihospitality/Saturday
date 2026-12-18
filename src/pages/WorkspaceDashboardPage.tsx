@@ -25,7 +25,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { supabase } from '../lib/supabase';
 import { useTerms } from '../lib/terms';
 import { WorkspaceTimeline } from '../components/dashboard/WorkspaceTimeline';
-import { SpacesDashboard } from '../components/dashboard/SpacesDashboard';
+import { SpacesDashboard, type TileLayout } from '../components/dashboard/SpacesDashboard';
 import { useNewUi } from '../lib/brand';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { fetchAllRows } from '../lib/fetchAllRows';
@@ -850,6 +850,8 @@ const DEFAULT_SPAN: Record<string, number> = { workStatusChart: 2, timeline: 3 }
 interface DashboardLayout {
     order: string[];
     sizes: Record<string, { span: number; height: number }>;
+    // NHG's dashboard (SpacesDashboard): where its blocks sit. Kept beside Saturday's, never in place of it.
+    spaces?: TileLayout;
 }
 const DEFAULT_LAYOUT: DashboardLayout = { order: WIDGET_IDS, sizes: {} };
 
@@ -870,7 +872,25 @@ const parseStoredLayout = (raw: string | null): DashboardLayout => {
                 }
             }
         }
-        return { order, sizes };
+        // NHG's blocks: Space ids and 'timeline', each with a column span (of 6) and an optional pixel height.
+        let spaces: TileLayout | undefined;
+        const rawSpaces = parsed?.spaces;
+        if (rawSpaces && typeof rawSpaces === 'object') {
+            const spaceOrder: string[] = Array.isArray(rawSpaces.order) ? rawSpaces.order.filter((id: unknown) => typeof id === 'string') : [];
+            const spaceSizes: TileLayout['sizes'] = {};
+            if (rawSpaces.sizes && typeof rawSpaces.sizes === 'object') {
+                for (const [id, size] of Object.entries(rawSpaces.sizes as Record<string, any>)) {
+                    if (size && Number.isFinite(size.span)) {
+                        spaceSizes[id] = {
+                            span: Math.min(6, Math.max(1, Math.round(size.span))),
+                            ...(Number.isFinite(size.height) ? { height: Math.max(MIN_WIDGET_HEIGHT, Math.round(size.height)) } : {}),
+                        };
+                    }
+                }
+            }
+            spaces = { order: spaceOrder, sizes: spaceSizes };
+        }
+        return { order, sizes, ...(spaces ? { spaces } : {}) };
     } catch {
         return DEFAULT_LAYOUT;
     }
@@ -1507,6 +1527,32 @@ export const WorkspaceDashboardPage = () => {
         );
     }
 
+    const renderTimeline = (fill: boolean) => (
+                    <WorkspaceTimeline
+                        items={timelineItems}
+                        columns={workspaceData.columns}
+                        boards={workspaceBoards}
+                        groupsByBoard={groupsByBoard}
+                        // The fetch doesn't run for a workspace with no boards, so groups would stay null forever.
+                        isLoading={workspaceData.groups === null && workspaceBoards.length > 0}
+                        onOpenItem={openTaskFromActivity}
+                        fillHeight={fill}
+                        storageKey={`dashboardTimelineCollapsed:${activeWorkspaceId || 'none'}`}
+                        filterControl={
+                            <BoardGroupFilter
+                                variant="toolbar"
+                                boards={workspaceBoards}
+                                groupsByBoard={groupsByBoard}
+                                value={timelineScope}
+                                onChange={(next) => applyScopeFilter('timeline', next)}
+                                isOpen={statusMenuFor === 'timeline:boards'}
+                                onToggle={() => setStatusMenuFor(prev => (prev === 'timeline:boards' ? null : 'timeline:boards'))}
+                                onClose={() => setStatusMenuFor(null)}
+                            />
+                        }
+                    />
+    );
+
     const renderWidget = (id: string) => {
         // Every widget reads the figures for its own filter. Ones without a
         // filter control fall through to null, i.e. all status columns counted
@@ -1789,31 +1835,7 @@ export const WorkspaceDashboardPage = () => {
                     </div>
                 );
             case 'timeline':
-                return (
-                    <WorkspaceTimeline
-                        items={timelineItems}
-                        columns={workspaceData.columns}
-                        boards={workspaceBoards}
-                        groupsByBoard={groupsByBoard}
-                        // The fetch doesn't run for a workspace with no boards, so groups would stay null forever.
-                        isLoading={workspaceData.groups === null && workspaceBoards.length > 0}
-                        onOpenItem={openTaskFromActivity}
-                        fillHeight={!!layout.sizes['timeline']}
-                        storageKey={`dashboardTimelineCollapsed:${activeWorkspaceId || 'none'}`}
-                        filterControl={
-                            <BoardGroupFilter
-                                variant="toolbar"
-                                boards={workspaceBoards}
-                                groupsByBoard={groupsByBoard}
-                                value={timelineScope}
-                                onChange={(next) => applyScopeFilter('timeline', next)}
-                                isOpen={statusMenuFor === 'timeline:boards'}
-                                onToggle={() => setStatusMenuFor(prev => (prev === 'timeline:boards' ? null : 'timeline:boards'))}
-                                onClose={() => setStatusMenuFor(null)}
-                            />
-                        }
-                    />
-                );
+                return renderTimeline(!!layout.sizes['timeline']);
             case 'boardUpdates':
                 return (
                     <div className="card-surface dash-widget" style={{ display: 'flex', flexDirection: 'column' }}>
@@ -1880,7 +1902,10 @@ export const WorkspaceDashboardPage = () => {
                         columns={workspaceData.columns}
                         memberNames={workspaceMemberProfiles}
                         isLoading={workspaceData.groups === null && workspaceBoards.length > 0}
-                        timeline={renderWidget('timeline')}
+                        layout={layout.spaces}
+                        onLayout={(spaces) => updateLayout(current => ({ ...current, spaces }))}
+                        fixed={isMobile}
+                        renderTimeline={renderTimeline}
                         activity={activityFeed}
                         onOpenBoard={(boardId) => useBoardStore.getState().setActiveBoard(boardId)}
                     />

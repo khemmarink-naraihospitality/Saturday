@@ -1,8 +1,18 @@
 import { useMemo, type ReactNode } from 'react';
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
+import { DashboardTile, type TileSize } from './DashboardTile';
 import { AlertTriangle, CheckCircle2, Clock3, ListChecks } from 'lucide-react';
 import { computeSpaceStats, initialsOf, type DashColumn, type DashItem, type SpaceStat } from '../../lib/spacesDashboard';
 import { todayDay } from '../../lib/formula/engine';
 import { useTerms } from '../../lib/terms';
+
+/** Where the blocks sit, per Space Folder (saved with the dashboard layout): board ids and 'timeline', in order. */
+export interface TileLayout { order: string[]; sizes: Record<string, TileSize> }
+
+export const TIMELINE_TILE = 'timeline';
+const DEFAULT_SPAN = 2;      // of 6 columns: three Space cards a row
+const TIMELINE_SPAN = 6;
 
 /*
  * NHG's workspace dashboard (user request 18-Dec-2026, option "C" of three
@@ -73,13 +83,19 @@ const SpaceCard = ({ stat, alert, onOpen }: { stat: SpaceStat; alert: boolean; o
     );
 };
 
-export const SpacesDashboard = ({ boards, items, columns, memberNames, isLoading, timeline, activity, onOpenBoard }: {
+export const SpacesDashboard = ({ boards, items, columns, memberNames, isLoading, layout, onLayout, fixed, renderTimeline, activity, onOpenBoard }: {
     boards: { id: string; title: string }[];
     items: DashItem[];
     columns: DashColumn[];
     memberNames: Record<string, string>;
     isLoading: boolean;
-    timeline: ReactNode;
+    /** Saved order and sizes of the blocks; undefined until someone moves one. */
+    layout: TileLayout | undefined;
+    onLayout: (next: TileLayout) => void;
+    /** The phone: no dragging or resizing. */
+    fixed: boolean;
+    /** The Timeline; `fill` once it has been given a height of its own. */
+    renderTimeline: (fill: boolean) => ReactNode;
     activity: ReactNode;
     onOpenBoard: (boardId: string) => void;
 }) => {
@@ -96,6 +112,28 @@ export const SpacesDashboard = ({ boards, items, columns, memberNames, isLoading
         const worst = [...spaces].sort((a, b) => b.stuck - a.stuck)[0];
         return worst && worst.stuck > 0 ? worst.boardId : null;
     }, [spaces]);
+
+    // Saved order first (minus Spaces that are gone), then Spaces it hasn't seen, the Timeline last by default.
+    const order = useMemo(() => {
+        const known = new Set([...boards.map(b => b.id), TIMELINE_TILE]);
+        const saved = (layout?.order || []).filter(id => known.has(id));
+        const rest = boards.map(b => b.id).filter(id => !saved.includes(id));
+        const all = [...saved, ...rest];
+        return all.includes(TIMELINE_TILE) ? all : [...all, TIMELINE_TILE];
+    }, [boards, layout]);
+    const sizes = layout?.sizes || {};
+    const save = (nextOrder: string[], nextSizes: Record<string, TileSize>) => onLayout({ order: nextOrder, sizes: nextSizes });
+
+    const sensors = useSensors(
+        useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    );
+    const onDragEnd = ({ active, over }: DragEndEvent) => {
+        if (!over || active.id === over.id) return;
+        save(arrayMove(order, order.indexOf(String(active.id)), order.indexOf(String(over.id))), sizes);
+    };
+
+    const spaceById = new Map(spaces.map(sp => [sp.boardId, sp]));
 
     const kpis = [
         { key: 'total', icon: <ListChecks size={18} />, value: totals.total, label: `Total ${t.items}`, tone: 'ink' },
@@ -123,15 +161,35 @@ export const SpacesDashboard = ({ boards, items, columns, memberNames, isLoading
                 ))}
             </div>
 
-            <div className="sd__cards">
-                {boards.length === 0 ? (
-                    <div className="card-surface sd-empty">{`No ${t.boards} in this ${t.workspace} yet.`}</div>
-                ) : spaces.map(s => (
-                    <SpaceCard key={s.boardId} stat={s} alert={s.boardId === alertId} onOpen={() => onOpenBoard(s.boardId)} />
-                ))}
-            </div>
-
-            <div className="sd__timeline">{timeline}</div>
+            <DndContext sensors={fixed ? [] : sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+                <SortableContext items={order} strategy={rectSortingStrategy}>
+                    <div className="sd__tiles">
+                        {boards.length === 0 && <div className="card-surface sd-empty">{`No ${t.boards} in this ${t.workspace} yet.`}</div>}
+                        {order.map(id => {
+                            const isTimeline = id === TIMELINE_TILE;
+                            const stat = spaceById.get(id);
+                            if (!isTimeline && !stat) return null;
+                            const size = sizes[id];
+                            return (
+                                <DashboardTile
+                                    key={id}
+                                    id={id}
+                                    span={size?.span ?? (isTimeline ? TIMELINE_SPAN : DEFAULT_SPAN)}
+                                    height={size?.height}
+                                    minSpan={isTimeline ? 3 : 2}
+                                    className={isTimeline ? 'sd-tile--timeline' : undefined}
+                                    fixed={fixed}
+                                    onResize={next => save(order, { ...sizes, [id]: next })}
+                                >
+                                    {isTimeline
+                                        ? renderTimeline(!!size?.height)
+                                        : <SpaceCard stat={stat!} alert={id === alertId} onOpen={() => onOpenBoard(id)} />}
+                                </DashboardTile>
+                            );
+                        })}
+                    </div>
+                </SortableContext>
+            </DndContext>
 
             <aside className="card-surface sd__rail">
                 <h3 className="sd__rail-title">Activity</h3>

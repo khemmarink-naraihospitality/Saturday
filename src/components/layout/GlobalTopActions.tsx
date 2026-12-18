@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { Bell, Sun, Moon } from 'lucide-react';
+import { Bell, CheckCheck, Sun, Moon } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { CloudStatus } from './CloudStatus';
 import { useBoardStore } from '../../store/useBoardStore';
@@ -16,6 +16,7 @@ export const GlobalTopActions = () => {
     const unreadCount = useBoardStore(selectUnreadCount);
     const loadNotifications = useBoardStore(state => state.loadNotifications);
     const navigateTo = useBoardStore(state => state.navigateTo);
+    const markAllNotificationsAsRead = useBoardStore(state => state.markAllNotificationsAsRead);
 
     const { theme, toggleTheme } = useThemeStore();
 
@@ -197,14 +198,14 @@ export const GlobalTopActions = () => {
                             )}
                         </div>
 
-                        <div style={{ padding: '8px', borderTop: '1px solid hsl(var(--color-border))', backgroundColor: 'hsl(var(--color-bg-subtle))' }}>
+                        <div style={{ padding: '8px', borderTop: '1px solid hsl(var(--color-border))', backgroundColor: 'hsl(var(--color-bg-subtle))', display: 'flex', alignItems: 'center', gap: '4px' }}>
                             <button
                                 onClick={() => {
                                     setShowNotifications(false);
                                     navigateTo('notifications');
                                 }}
                                 style={{
-                                    width: '100%',
+                                    flex: 1,
                                     padding: '8px',
                                     backgroundColor: 'transparent',
                                     border: 'none',
@@ -212,13 +213,37 @@ export const GlobalTopActions = () => {
                                     fontSize: '13px',
                                     fontWeight: 500,
                                     cursor: 'pointer',
-                                    borderRadius: '4px'
+                                    borderRadius: '4px',
+                                    textAlign: 'left'
                                 }}
                                 onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--color-bg-hover))'}
                                 onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                             >
                                 See all notifications
                             </button>
+                            {unreadCount > 0 && (
+                                <button
+                                    onClick={() => { void markAllNotificationsAsRead(); }}
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '6px',
+                                        padding: '8px',
+                                        backgroundColor: 'transparent',
+                                        border: 'none',
+                                        color: 'hsl(var(--color-text-secondary))',
+                                        fontSize: '13px',
+                                        fontWeight: 500,
+                                        cursor: 'pointer',
+                                        borderRadius: '4px',
+                                        whiteSpace: 'nowrap'
+                                    }}
+                                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'hsl(var(--color-bg-hover))'}
+                                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                                >
+                                    <CheckCheck size={15} /> Mark all as read
+                                </button>
+                            )}
                         </div>
                     </div>
                 )}

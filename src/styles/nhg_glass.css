@@ -19,14 +19,9 @@
 html[data-palette='narai'] {
     /* The ground is Galangal #FFEFD2 (PMS 9142C), lit by the brand's earth
        tones: Lemongrass, Ginger, Pomelo and a little Narai Green */
-    --glass-backdrop:
-        radial-gradient(42% 38% at 6% 10%, rgba(170, 160, 36, 0.40), transparent 70%),
-        radial-gradient(36% 34% at 97% 4%, rgba(167, 100, 0, 0.30), transparent 70%),
-        radial-gradient(48% 42% at 80% 98%, rgba(225, 255, 179, 0.60), transparent 70%),
-        radial-gradient(38% 40% at 34% 96%, rgba(42, 74, 18, 0.22), transparent 70%),
-        linear-gradient(160deg, #fff3dc 0%, #FFEFD2 52%, #f6e3c1 100%);
-    --glass-panel: rgba(255, 239, 210, 0.62);
-    --glass-panel-edge: rgba(255, 255, 255, 0.75);
+    --glass-backdrop: #FFEFD2;
+    --glass-panel: #FFEFD2;
+    --glass-panel-edge: rgba(21, 42, 0, 0.10);
     --glass-panel-shadow: 0 30px 70px -36px rgba(21, 42, 0, 0.45), 0 2px 8px rgba(21, 42, 0, 0.05);
 
     --glass-chip: rgba(255, 255, 255, 0.46);
@@ -38,11 +33,11 @@ html[data-palette='narai'] {
     --glass-pop-edge: rgba(255, 255, 255, 0.85);
     --glass-pop-shadow: 0 22px 48px -18px rgba(21, 42, 0, 0.40), 0 2px 6px rgba(21, 42, 0, 0.08);
 
-    --sidebar-glass: rgba(21, 42, 0, 0.90);
+    --sidebar-glass: #152A00;
     --sidebar-glass-edge: rgba(255, 239, 210, 0.10);
 
     /* Data cards: warm paper, near-opaque, so text never sits on glass */
-    --paper: 43 100% 98%;              /* #fffbf3 */
+    --paper: 42 100% 98%;              /* #FFFCF5 */
     --paper-edge: rgba(21, 42, 0, 0.09);
     --paper-row-line: rgba(21, 42, 0, 0.06);
     --paper-shadow: 0 18px 40px -30px rgba(21, 42, 0, 0.45);
@@ -74,24 +69,16 @@ html[data-palette='narai'].dark {
     --glass-pop-shadow: 0 24px 52px -18px rgba(0, 0, 0, 0.8), 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 239, 210, 0.08);
 
     /* The sidebar is the dark frame: a deeper Narai Green, the backdrop frosted through */
-    --sidebar-glass: rgba(11, 23, 0, 0.8);
+    --sidebar-glass: #152A00;
     --sidebar-glass-edge: rgba(255, 239, 210, 0.12);
 
     /* The data sits on cream sheets, as in light mode (17-Dec-2026, user choice "E"):
        the frame, sidebar and menus are Narai Green, the data a Galangal-warm paper */
-    --paper: 43 100% 98%;              /* #fffbf3 */
+    --paper: 42 100% 98%;              /* #FFFCF5 */
     --paper-edge: rgba(255, 239, 210, 0.16);
     --paper-row-line: rgba(21, 42, 0, 0.07);
     --paper-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.65);
     --paper-head: 40 70% 95%;          /* a group's header band */
-}
-
-/* The dark frame's own light: the brand's green at its top, no Lemongrass glow
-   (on Narai Green that reads as mud) */
-html[data-palette='narai'].dark .sidebar::before {
-    background:
-        radial-gradient(90% 38% at 0% 0%, rgba(42, 74, 18, 0.5), transparent 70%),
-        var(--sidebar-glass);
 }
 
 /* ── Cream data sheets on the dark frame ──────────────────────────────────
@@ -107,10 +94,10 @@ html[data-palette='narai'].dark :is(.gcard, .table-header-row, .board-sheet:not(
     --color-brand-active: 94 61% 18%;
     --color-brand-light: 38 75% 86.1%;
     --color-brand-subtle: 38 58% 80.2%;
-    --color-bg: 40 100% 97.1%;
-    --color-bg-canvas: 40 100% 97.1%;
-    --color-bg-base: 40 100% 97.1%;
-    --color-bg-surface: 40 100% 97.1%;
+    --color-bg: 42 100% 98%;
+    --color-bg-canvas: 42 100% 98%;
+    --color-bg-base: 42 100% 98%;
+    --color-bg-surface: 42 100% 98%;
     --color-bg-surface-hover: 38 75% 86.1%;
     --color-bg-subtle: 45 42% 92.5%;
     --color-text-primary: 90 100% 8.2%;
@@ -122,7 +109,7 @@ html[data-palette='narai'].dark :is(.gcard, .table-header-row, .board-sheet:not(
     --color-border-strong: 58 16% 68.6%;
     --color-cell-border: 49 26% 87.8%;
     --color-table-header-bg: 45 42% 92.5%;
-    --color-group-header-bg: 40 100% 97.1%;
+    --color-group-header-bg: 42 100% 98%;
     --color-status-gray-bg: 78 11% 52.2%;
     --label-tint: 62%;
     --label-tint-base: #fffaf0;
@@ -238,12 +225,7 @@ html[data-palette='narai'] .sidebar::before {
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background:
-        radial-gradient(85% 42% at 0% 0%, rgba(170, 160, 36, 0.22), transparent 68%),
-        radial-gradient(75% 45% at 100% 100%, rgba(63, 125, 50, 0.20), transparent 70%),
-        var(--sidebar-glass);
-    -webkit-backdrop-filter: blur(28px) saturate(150%);
-    backdrop-filter: blur(28px) saturate(150%);
+    background: var(--sidebar-glass);
     pointer-events: none;
 }
 
@@ -303,7 +285,7 @@ html[data-palette='narai'] .sidebar .tree-node-parent.active {
 }
 
 html[data-palette='narai'] .sidebar :is(.tree-sidebar-item, .sidebar-item).active {
-    background: linear-gradient(135deg, rgba(255, 239, 210, 0.20) 0%, rgba(255, 239, 210, 0.10) 100%) !important;
+    background: rgba(255, 239, 210, 0.14) !important;
     color: #FFEFD2 !important;
     border-radius: 10px;
     box-shadow: inset 0 1px 0 rgba(255, 239, 210, 0.22), inset 0 0 0 1px rgba(255, 239, 210, 0.14);
@@ -325,11 +307,11 @@ html[data-palette='narai'] .sidebar .tree-sidebar-item:hover {
 
 html[data-palette='narai'] .sidebar .sidebar-footer {
     border-top-color: rgba(255, 239, 210, 0.10);
-    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.12));
+    background: transparent;
 }
 
 html[data-palette='narai'] .sidebar .sidebar-profile__avatar {
-    background: linear-gradient(145deg, #3F7D32 0%, #1f3a08 100%);
+    background: #3F7D32;
     color: #FFEFD2;
     border: 1px solid rgba(255, 239, 210, 0.28);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);

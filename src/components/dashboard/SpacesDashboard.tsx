@@ -91,8 +91,8 @@ const SpaceCard = ({ stat, alert, onOpen }: { stat: SpaceStat; alert: boolean; o
 };
 
 /**
- * The Space Folder's name as the page's title. Owners and admins click it (or its pencil) to rename
- * it in place: Enter or leaving the field saves, Escape puts it back.
+ * "{Space Folder} Dashboard" as the page's title. Owners and admins click it (or its pencil) to rename
+ * the folder in place (the field holds the name alone): Enter or leaving the field saves, Escape puts it back.
  */
 const FolderTitle = ({ title, canRename, onRename }: { title: string; canRename: boolean; onRename: (next: string) => Promise<void> }) => {
     const t = useTerms();
@@ -136,11 +136,11 @@ const FolderTitle = ({ title, canRename, onRename }: { title: string; canRename:
         <>
             {canRename ? (
                 <button type="button" className="sd__title sd__title-btn" onClick={() => setEditing(true)} title={`Rename ${t.workspace}`}>
-                    <span>{title}</span>
+                    <span>{`${title} Dashboard`}</span>
                     <Pencil size={16} className="sd__title-pencil" aria-hidden="true" />
                 </button>
             ) : (
-                <h2 className="sd__title">{title}</h2>
+                <h2 className="sd__title">{`${title} Dashboard`}</h2>
             )}
             {error && <span className="sd__title-error" role="alert">{error}</span>}
         </>

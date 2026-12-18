@@ -10,7 +10,7 @@ import { GripVertical } from 'lucide-react';
  * Saturday's widgets have their own (DraggableDashboardWidget in the page).
  */
 
-export const TILE_COLUMNS = 6;
+export const TILE_COLUMNS = 12;
 export const TILE_GAP = 16;
 export const MIN_TILE_HEIGHT = 120;
 

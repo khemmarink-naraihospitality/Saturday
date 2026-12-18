@@ -7,12 +7,19 @@ import { computeSpaceStats, initialsOf, type DashColumn, type DashItem, type Spa
 import { todayDay } from '../../lib/formula/engine';
 import { useTerms } from '../../lib/terms';
 
-/** Where the blocks sit, per Space Folder (saved with the dashboard layout): board ids and 'timeline', in order. */
-export interface TileLayout { order: string[]; sizes: Record<string, TileSize> }
+/**
+ * Where the blocks sit, per Space Folder (saved with the dashboard layout): board ids, 'timeline'
+ * and 'activity', in order. Spans are in twelfths of the width; a layout saved when the grid had
+ * six columns has no `cols` and is doubled when it is read (parseStoredLayout).
+ */
+export interface TileLayout { cols?: number; order: string[]; sizes: Record<string, TileSize> }
 
 export const TIMELINE_TILE = 'timeline';
-const DEFAULT_SPAN = 2;      // of 6 columns: three Space cards a row
-const TIMELINE_SPAN = 6;
+export const ACTIVITY_TILE = 'activity';
+const CARD_SPAN = 3;         // of 12 columns: four Space cards a row
+const TIMELINE_SPAN = 9;     // the Timeline with the feed beside it
+const ACTIVITY_SPAN = 3;
+const MIN_SPAN: Record<string, number> = { [TIMELINE_TILE]: 6, [ACTIVITY_TILE]: 3 };
 
 /*
  * NHG's workspace dashboard (user request 18-Dec-2026, option "C" of three
@@ -115,14 +122,14 @@ export const SpacesDashboard = ({ boards, items, columns, memberNames, isLoading
 
     // Saved order first (minus Spaces that are gone), then Spaces it hasn't seen, the Timeline last by default.
     const order = useMemo(() => {
-        const known = new Set([...boards.map(b => b.id), TIMELINE_TILE]);
+        const known = new Set([...boards.map(b => b.id), TIMELINE_TILE, ACTIVITY_TILE]);
         const saved = (layout?.order || []).filter(id => known.has(id));
         const rest = boards.map(b => b.id).filter(id => !saved.includes(id));
         const all = [...saved, ...rest];
-        return all.includes(TIMELINE_TILE) ? all : [...all, TIMELINE_TILE];
+        return [...all, ...[TIMELINE_TILE, ACTIVITY_TILE].filter(id => !all.includes(id))];
     }, [boards, layout]);
     const sizes = layout?.sizes || {};
-    const save = (nextOrder: string[], nextSizes: Record<string, TileSize>) => onLayout({ order: nextOrder, sizes: nextSizes });
+    const save = (nextOrder: string[], nextSizes: Record<string, TileSize>) => onLayout({ cols: 12, order: nextOrder, sizes: nextSizes });
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -167,23 +174,31 @@ export const SpacesDashboard = ({ boards, items, columns, memberNames, isLoading
                         {boards.length === 0 && <div className="card-surface sd-empty">{`No ${t.boards} in this ${t.workspace} yet.`}</div>}
                         {order.map(id => {
                             const isTimeline = id === TIMELINE_TILE;
+                            const isActivity = id === ACTIVITY_TILE;
                             const stat = spaceById.get(id);
-                            if (!isTimeline && !stat) return null;
+                            if (!isTimeline && !isActivity && !stat) return null;
                             const size = sizes[id];
                             return (
                                 <DashboardTile
                                     key={id}
                                     id={id}
-                                    span={size?.span ?? (isTimeline ? TIMELINE_SPAN : DEFAULT_SPAN)}
+                                    span={size?.span ?? (isTimeline ? TIMELINE_SPAN : isActivity ? ACTIVITY_SPAN : CARD_SPAN)}
                                     height={size?.height}
-                                    minSpan={isTimeline ? 3 : 2}
-                                    className={isTimeline ? 'sd-tile--timeline' : undefined}
+                                    minSpan={MIN_SPAN[id] ?? 3}
+                                    className={isTimeline ? 'sd-tile--timeline' : isActivity ? `sd-tile--activity${size?.height ? ' has-height' : ''}` : undefined}
                                     fixed={fixed}
                                     onResize={next => save(order, { ...sizes, [id]: next })}
                                 >
                                     {isTimeline
                                         ? renderTimeline(!!size?.height)
-                                        : <SpaceCard stat={stat!} alert={id === alertId} onOpen={() => onOpenBoard(id)} />}
+                                        : isActivity
+                                            ? (
+                                                <aside className="card-surface sd__rail">
+                                                    <h3 className="sd__rail-title">Activity</h3>
+                                                    <div className="sd__rail-body">{activity}</div>
+                                                </aside>
+                                            )
+                                            : <SpaceCard stat={stat!} alert={id === alertId} onOpen={() => onOpenBoard(id)} />}
                                 </DashboardTile>
                             );
                         })}
@@ -191,10 +206,6 @@ export const SpacesDashboard = ({ boards, items, columns, memberNames, isLoading
                 </SortableContext>
             </DndContext>
 
-            <aside className="card-surface sd__rail">
-                <h3 className="sd__rail-title">Activity</h3>
-                <div className="sd__rail-body">{activity}</div>
-            </aside>
         </div></div>
     );
 };

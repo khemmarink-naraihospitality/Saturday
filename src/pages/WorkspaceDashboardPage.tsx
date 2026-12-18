@@ -878,17 +878,19 @@ const parseStoredLayout = (raw: string | null): DashboardLayout => {
         if (rawSpaces && typeof rawSpaces === 'object') {
             const spaceOrder: string[] = Array.isArray(rawSpaces.order) ? rawSpaces.order.filter((id: unknown) => typeof id === 'string') : [];
             const spaceSizes: TileLayout['sizes'] = {};
+            // Saved when the grid had six columns (no `cols`): twice as wide in twelfths.
+            const scale = rawSpaces.cols === 12 ? 1 : 2;
             if (rawSpaces.sizes && typeof rawSpaces.sizes === 'object') {
                 for (const [id, size] of Object.entries(rawSpaces.sizes as Record<string, any>)) {
                     if (size && Number.isFinite(size.span)) {
                         spaceSizes[id] = {
-                            span: Math.min(6, Math.max(1, Math.round(size.span))),
+                            span: Math.min(12, Math.max(1, Math.round(size.span * scale))),
                             ...(Number.isFinite(size.height) ? { height: Math.max(MIN_WIDGET_HEIGHT, Math.round(size.height)) } : {}),
                         };
                     }
                 }
             }
-            spaces = { order: spaceOrder, sizes: spaceSizes };
+            spaces = { cols: 12, order: spaceOrder, sizes: spaceSizes };
         }
         return { order, sizes, ...(spaces ? { spaces } : {}) };
     } catch {

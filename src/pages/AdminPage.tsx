@@ -138,7 +138,7 @@ export const AdminPage = () => {
                         style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#94a3b8', cursor: 'pointer', fontSize: '13px' }}
                     >
                         <ArrowLeft size={16} />
-                        {newUi ? 'Back to NHG WorkSpace' : 'Back to NHG Saturday.com'}
+                        Back to NHG WorkSpace
                     </div>
                 </div>
             </aside>

@@ -18,7 +18,9 @@ export const useNewUi = () => useThemeStore(s => isNewUi(s.palette));
 export const newUiActive = () => isNewUi(useThemeStore.getState().palette);
 
 /** What follows "NHG" in the product's name. */
-export const productName = (newUi: boolean) => (newUi ? 'WorkSpace' : 'Saturday');
+// Every palette calls the product NHG WorkSpace (18-Dec-2026, user request); "Saturday" is only
+// the name of a colour palette now.
+export const productName = (_newUi?: boolean) => 'WorkSpace';
 
 /** NHG's mark beside the name in the sidebar: Galangal on transparent, for the Narai Green. */
 export const NHG_LOGO = 'https://guideline.lubd.com/wp-content/uploads/2026/02/n.png';

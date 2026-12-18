@@ -406,7 +406,7 @@ export const createWorkspaceSlice: StateCreator<
 
                 const { workspaces } = get();
                 const ws = workspaces.find(w => w.id === workspaceId);
-                const workspaceName = ws?.title || 'NHG Saturday';
+                const workspaceName = ws?.title || 'NHG WorkSpace';
 
                 // Same as the board path: the user is already a member by this
                 // point, so send the access-granted notice rather than the default
@@ -444,7 +444,7 @@ export const createWorkspaceSlice: StateCreator<
             } else {
                 const { workspaces } = get();
                 const ws = workspaces.find(w => w.id === workspaceId);
-                const workspaceName = ws?.title || 'NHG Saturday';
+                const workspaceName = ws?.title || 'NHG WorkSpace';
 
                 // Call Edge Function to send email invite and record pending
                 const { data: responseData, error: fnError } = await supabase.functions.invoke('invite-user', {

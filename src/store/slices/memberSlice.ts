@@ -130,7 +130,7 @@ export const createMemberSlice: StateCreator<
             // Ensure workspace access as board-guest if they don't have workspace access
             // NOTE: Removed insertion of `board-guest` to `workspace_members` per user request.
 
-            const workspaceTitle = get().workspaces.find(w => w.id === boardData?.workspace_id)?.title || 'NHG Saturday';
+            const workspaceTitle = get().workspaces.find(w => w.id === boardData?.workspace_id)?.title || 'NHG WorkSpace';
 
             // Existing users are added straight away with nothing to accept, so
             // this is an access-granted notice rather than an invitation — the
@@ -166,7 +166,7 @@ export const createMemberSlice: StateCreator<
                 { role, boardName: boardData?.title || 'Space', workspaceName: workspaceTitle, board_id: boardId }
             );
         } else {
-            const workspaceTitle = get().workspaces.find(w => w.id === boardData?.workspace_id)?.title || 'NHG Saturday';
+            const workspaceTitle = get().workspaces.find(w => w.id === boardData?.workspace_id)?.title || 'NHG WorkSpace';
             
             // Call Edge Function to send email invite and record pending
             const { data: responseData, error: fnError } = await supabase.functions.invoke('invite-user', {
@@ -333,7 +333,7 @@ export const createMemberSlice: StateCreator<
         const { data: profile } = await supabase.from('profiles').select('email').eq('id', userId).single();
         const { data: boardData } = await supabase.from('boards').select('workspace_id, title').eq('id', boardId).single();
         
-        const workspaceTitle = get().workspaces.find(w => w.id === boardData?.workspace_id)?.title || 'NHG Saturday';
+        const workspaceTitle = get().workspaces.find(w => w.id === boardData?.workspace_id)?.title || 'NHG WorkSpace';
         
         if (profile?.email) {
             await supabase.functions.invoke('invite-user', {
@@ -352,7 +352,7 @@ export const createMemberSlice: StateCreator<
     inviteNewEmailToItem: async (boardId, email, role, itemId, columnId) => {
         const { data: boardData } = await supabase.from('boards').select('workspace_id, title').eq('id', boardId).single();
         
-        const workspaceTitle = get().workspaces.find(w => w.id === boardData?.workspace_id)?.title || 'NHG Saturday';
+        const workspaceTitle = get().workspaces.find(w => w.id === boardData?.workspace_id)?.title || 'NHG WorkSpace';
         
         // 1. Call Edge Function to create/generate auth link and push New User email
         const { data: responseData, error: fnError } = await supabase.functions.invoke('invite-user', {
@@ -418,7 +418,7 @@ export const createMemberSlice: StateCreator<
             }
 
             const { data: profile } = await supabase.from('profiles').select('email').eq('id', userId).single();
-            const workspaceTitle = get().workspaces.find(w => w.id === board?.workspaceId)?.title || 'NHG Saturday';
+            const workspaceTitle = get().workspaces.find(w => w.id === board?.workspaceId)?.title || 'NHG WorkSpace';
             const groupName = board?.groups.find(g => g.id === item?.groupId)?.title || '';
 
             if (profile?.email && item?.title && board?.title) {

@@ -74,7 +74,14 @@ html[data-palette='narai'] .sidebar .sidebar-nav-item > svg {
 }
 
 .nhg-sidebar-top {
-    padding: 4px 16px 0;
+    padding: 4px 16px 8px;
+    /* Pinned: the four shortcuts, the Space Folders heading and its search stay
+       while the folder tree scrolls under them (18-Dec-2026, user request). The
+       sidebar is one solid colour, so the pinned block just paints it. */
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--sidebar-glass, #152A00);
 }
 
 .nhg-dash {

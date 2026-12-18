@@ -237,7 +237,7 @@ export const boards: Board[] = [
 
 export const notifications: Notification[] = [
     { id: 'n1', type: 'mention', title: 'Pattaravadee N. mentioned you', message: 'in Ragnar: "Contract attached, please review"', data: { board_id: 'b-tech', item_id: 'i-ragnar' }, is_read: false, created_at: daysAgo(0.1), user_id: ME.id, actor_id: 'u-pat', content: 'Pattaravadee N. mentioned you in Ragnar' },
-    { id: 'n2', type: 'assignment', title: 'You were assigned', message: 'Kitti Boriphan assigned you to Laptop setup', data: { board_id: 'b-it-bo', item_id: 'bo-4' }, is_read: false, created_at: daysAgo(0.6), user_id: ME.id, actor_id: 'u-kit', content: 'Kitti Boriphan assigned you to Laptop setup' },
+    { id: 'n2', type: 'assignment', entity_id: 'bo-4', title: 'You were assigned', message: 'Kitti Boriphan assigned you to Laptop setup', data: { board_id: 'b-it-bo', item_id: 'bo-4' }, is_read: false, created_at: daysAgo(0.6), user_id: ME.id, actor_id: 'u-kit', content: 'Kitti Boriphan assigned you to Laptop setup' },
     { id: 'n3', type: 'comment', title: 'New update', message: 'Jirayu Chaichana replied on DocuSign', data: { board_id: 'b-tech', item_id: 'i-docusign' }, is_read: true, created_at: daysAgo(2), user_id: ME.id, actor_id: 'u-jir', content: 'Jirayu Chaichana replied on DocuSign' },
     { id: 'n4', type: 'due_date_reminder', title: 'Due soon', message: 'Ragnar is due on Oct 30', data: { board_id: 'b-tech', item_id: 'i-ragnar' }, is_read: true, created_at: daysAgo(4), user_id: ME.id, content: 'Ragnar is due on Oct 30' },
 ];

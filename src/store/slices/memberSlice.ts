@@ -431,7 +431,8 @@ export const createMemberSlice: StateCreator<
                         groupName,
                         workspaceName: workspaceTitle,
                         inviterName,
-                        itemLink: `https://saturdaycom.vercel.app/?boardId=${boardId}&itemId=${itemId}`,
+                        // &show=row: the task's row on the board, flashing, as the bell does for an assignment
+                        itemLink: `https://saturdaycom.vercel.app/?boardId=${boardId}&itemId=${itemId}&show=row`,
                         redirectTo: `https://saturdaycom.vercel.app/board/${boardId}`
                     }
                 });

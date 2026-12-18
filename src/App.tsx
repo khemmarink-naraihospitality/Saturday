@@ -18,6 +18,7 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { supabase } from './lib/supabase';
 import { accountName, providerProfile } from './lib/providerProfile';
 import { takePendingDeepLink, clearPendingDeepLink } from './lib/pendingDeepLink';
+import { revealItemRow } from './lib/revealItem';
 import { clearBoardUnlock } from './lib/boardPinUnlock';
 import { useIsMobile } from './hooks/useIsMobile';
 import './lib/initialPath';
@@ -359,7 +360,7 @@ function MainApp() {
   // because the State→URL sync effect below pushes a clean /user/workspace/board
   // path as soon as the board resolves, which drops the query string long before
   // the item is loadable.
-  const pendingItemLink = useRef<{ boardId: string; itemId: string; updateId?: string } | null>(null);
+  const pendingItemLink = useRef<{ boardId: string; itemId: string; updateId?: string; rowOnly?: boolean } | null>(null);
 
   // URL Sync and Popstate Handler
   useEffect(() => {
@@ -401,6 +402,8 @@ function MainApp() {
     const qWorkspaceId = params.get('workspaceId') || stashed.workspaceId || null;
     const qItemId = params.get('itemId') || stashed.itemId || null;
     const qUpdateId = params.get('updateId') || stashed.updateId || null;
+    // &show=row (the "you were assigned" link): the task's row on the board, flashing, not its popup
+    const qRowOnly = (params.get('show') || stashed.show) === 'row';
 
     // Sent by the Admin console's "Access" button. The cached unlock is dropped
     // here, at mount, rather than trusted to survive in the URL: the canonical
@@ -416,8 +419,8 @@ function MainApp() {
         // Open the panel straight away — TaskDetail renders its own spinner
         // while the item is still loading — but the group/scroll work has to
         // wait for the board's items, so hand the rest to the resolver below.
-        pendingItemLink.current = { boardId: qBoardId, itemId: qItemId, updateId: qUpdateId || undefined };
-        useBoardStore.getState().setActiveItem(qItemId);
+        pendingItemLink.current = { boardId: qBoardId, itemId: qItemId, updateId: qUpdateId || undefined, rowOnly: qRowOnly };
+        if (!qRowOnly) useBoardStore.getState().setActiveItem(qItemId);
       }
     } else if (qWorkspaceId) {
       useBoardStore.getState().setActiveWorkspace(qWorkspaceId);
@@ -449,6 +452,7 @@ function MainApp() {
     }
 
     pendingItemLink.current = null;
+    if (target.rowOnly) { revealItemRow(target.boardId, target.itemId); return; }
     const store = useBoardStore.getState();
 
     // A collapsed group (or a collapsed parent, for a sub-item) means the row

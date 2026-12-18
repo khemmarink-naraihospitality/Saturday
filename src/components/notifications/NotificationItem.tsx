@@ -5,6 +5,7 @@ import type { Notification } from '../../types';
 import { Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { notificationKind } from './notificationKind';
+import { revealItemRow } from '../../lib/revealItem';
 
 
 interface NotificationItemProps {
@@ -52,7 +53,11 @@ export const NotificationItem = ({ notification, onClose }: NotificationItemProp
             // notifications such as access_granted carry the board id as their
             // entity_id, and opening that as an item left the side panel stuck
             // on its loading spinner looking for an item that cannot exist.
-            if (notification.entity_id && notification.entity_id !== notification.data.board_id) {
+            if (notification.type === 'assignment' && notification.entity_id) {
+                // "You were assigned": show the task in its place on the board and
+                // flash it, instead of opening the task's popup (user, 18-Dec-2026)
+                revealItemRow(notification.data.board_id, notification.entity_id);
+            } else if (notification.entity_id && notification.entity_id !== notification.data.board_id) {
                 setActiveItem(notification.entity_id);
                 // A notification about an update opens the item on that very update
                 useBoardStore.getState().setHighlightedUpdate(notification.data?.update_id || null);

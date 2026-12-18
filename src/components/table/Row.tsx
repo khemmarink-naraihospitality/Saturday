@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import type { Item, Column } from '../../types';
 import { Cell } from './Cell';
 import { GripVertical, MessageSquare, MessageCircle, ChevronRight, ChevronDown } from 'lucide-react';
@@ -54,22 +54,27 @@ export const Row = React.memo(({
         const board = state.boards.find(b => b.id === item.boardId);
         return board ? board.items.some(i => i.parentId === item.id && !i.isHidden) : false;
     });
-    // Local state for flash animation - Disabled for now as per user request
-    // const [isFlashing, setIsFlashing] = useState(false);
+    // The row a notification or emailed link points at glows for a moment
+    const [isFlashing, setIsFlashing] = useState(false);
 
     useEffect(() => {
         if (highlightedItemId === item.id && rowRef.current) {
             rowRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            // setIsFlashing(true); // Disabled highlight visuals
+            setIsFlashing(true);
 
             // Clear highlights immediately after scroll action is acknowledged
             const timer = setTimeout(() => {
-                // setIsFlashing(false);
                 useBoardStore.getState().setHighlightedItem(null);
             }, 1000); // 1s reset
             return () => clearTimeout(timer);
         }
     }, [highlightedItemId, item.id]);
+
+    useEffect(() => {
+        if (!isFlashing) return;
+        const timer = setTimeout(() => setIsFlashing(false), 3200);
+        return () => clearTimeout(timer);
+    }, [isFlashing]);
 
     const isSelected = useBoardStore(state => state.selectedItemIds.includes(item.id));
     // const isHighlighted = highlightedItemId === item.id; // Disabled
@@ -77,7 +82,7 @@ export const Row = React.memo(({
     const updateSummary = itemUpdateSummary(item);
 
     return (
-        <div ref={rowRef} className={`table-row ${isSelected ? 'selected' : ''}`} style={{
+        <div ref={rowRef} className={`table-row ${isSelected ? 'selected' : ''}${isFlashing ? ' row-flash' : ''}`} style={{
             height: '30px',
             maxHeight: '30px',
             boxSizing: 'border-box',

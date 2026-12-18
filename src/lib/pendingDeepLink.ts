@@ -16,6 +16,8 @@ export interface PendingDeepLink {
     itemId?: string;
     /** The update (or reply) inside the item that the link is about. */
     updateId?: string;
+    /** `row`: show the task's row on the board (flashing), not its popup */
+    show?: string;
 }
 
 /** Stash the deep-link params currently in the URL, if there are any worth keeping. */
@@ -27,10 +29,12 @@ export function savePendingDeepLink(search: string) {
         const workspaceId = params.get('workspaceId');
         const itemId = params.get('itemId');
         const updateId = params.get('updateId');
+        const show = params.get('show');
         if (boardId) link.boardId = boardId;
         if (workspaceId) link.workspaceId = workspaceId;
         if (itemId) link.itemId = itemId;
         if (updateId && itemId) link.updateId = updateId;
+        if (show === 'row' && itemId) link.show = show;
 
         if (Object.keys(link).length === 0) return;
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(link));

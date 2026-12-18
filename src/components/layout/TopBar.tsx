@@ -9,7 +9,7 @@ export const TopBar = () => {
     
     // Find active workspace or fallback to the first one available
     const activeWorkspace = workspaces.find(w => w.id === activeWorkspaceId) || workspaces[0];
-    // NHG reads the title as a breadcrumb: "NHG WorkSpace · Home", "Folder · Dashboard"
+    // NHG reads the title as a breadcrumb: "NHG WorkSpace · Home" (its dashboard titles itself)
     const newUi = useNewUi();
 
     return (
@@ -32,7 +32,9 @@ export const TopBar = () => {
         }}>
             {/* Left side: Title (only for dashboard or home) */}
             <div style={{ display: 'flex', alignItems: 'center' }}>
-                {(activePage === 'dashboard' || activePage === 'home') && (
+                {/* NHG's dashboard carries "{folder} Dashboard" as its own title (SpacesDashboard),
+                    so the breadcrumb here would only say it twice (user request 18-Dec-2026). */}
+                {(activePage === 'home' || (activePage === 'dashboard' && !newUi)) && (
                     <h1 className="top-bar__title" style={{ 
                         fontSize: '18px', 
                         fontWeight: 600, 
@@ -40,7 +42,7 @@ export const TopBar = () => {
                         margin: 0 
                     }}>
                         {newUi
-                            ? (activePage === 'home' ? `NHG ${productName(true)} · Home` : `${activeWorkspace?.title || 'Finance'} · Dashboard`)
+                            ? `NHG ${productName(true)} · Home`
                             : <>{activeWorkspace?.title || 'Finance'} Dashboard</>}
                     </h1>
                 )}

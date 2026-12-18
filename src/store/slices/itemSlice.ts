@@ -450,7 +450,8 @@ export const createItemSlice: StateCreator<
                                         boardName: board.title || 'a space',
                                         oldStatus: oldLabel,
                                         newStatus: newLabel,
-                                        itemLink: `https://saturdaycom.vercel.app/?boardId=${activeBoardId}&itemId=${itemId}`
+                                        // &show=row: the task's row on the board, flashing, as the bell does
+                                        itemLink: `https://saturdaycom.vercel.app/?boardId=${activeBoardId}&itemId=${itemId}&show=row`
                                     }
                                 }).catch((e: unknown) => console.error('Status update email error:', e));
                             }

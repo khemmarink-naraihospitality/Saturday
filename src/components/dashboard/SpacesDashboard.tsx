@@ -1,0 +1,142 @@
+import { useMemo, type ReactNode } from 'react';
+import { AlertTriangle, CheckCircle2, Clock3, ListChecks } from 'lucide-react';
+import { computeSpaceStats, initialsOf, type DashColumn, type DashItem, type SpaceStat } from '../../lib/spacesDashboard';
+import { todayDay } from '../../lib/formula/engine';
+import { useTerms } from '../../lib/terms';
+
+/*
+ * NHG's workspace dashboard (user request 18-Dec-2026, option "C" of three
+ * mock-ups): the Space Folder read as its Spaces. Four totals, one card per
+ * Space with its own progress, then the Timeline, and the activity feed down
+ * the side. Saturday keeps the draggable widgets (WorkspaceDashboardPage).
+ * Styles: src/styles/dashboard_spaces.css.
+ */
+
+// The brand label colours (Neon Green, Mellow Gold, Red Sun, Grey Concrete),
+// fixed so a card reads the same in light and dark.
+const DONE = '#397C49';
+const ACTIVE = '#BD9A5F';
+const STUCK = '#F26135';
+const IDLE = '#B7B6AE';
+
+const AVATAR_COLORS = ['#152A00', '#250719', '#A76400', '#397C49', '#7A6A12', '#5B3A47'];
+const avatarColor = (id: string) => {
+    let h = 0;
+    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    return AVATAR_COLORS[h % AVATAR_COLORS.length];
+};
+
+const Ring = ({ percent }: { percent: number }) => {
+    const size = 58, stroke = 7, r = (size - stroke) / 2, c = 2 * Math.PI * r;
+    return (
+        <svg className="sd-ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${percent}% done`}>
+            <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth={stroke} />
+            {percent > 0 && (
+                <circle
+                    cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--sd-ring, #397C49)" strokeWidth={stroke} strokeLinecap="round"
+                    strokeDasharray={`${(c * percent) / 100} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`}
+                />
+            )}
+            <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" className="sd-ring__text">{percent}%</text>
+        </svg>
+    );
+};
+
+const SpaceCard = ({ stat, alert, onOpen }: { stat: SpaceStat; alert: boolean; onOpen: () => void }) => {
+    const t = useTerms();
+    const seg = (n: number) => (stat.total > 0 ? (n / stat.total) * 100 : 0);
+    const shown = stat.people.slice(0, 3);
+    const more = stat.people.length - shown.length;
+    return (
+        <button type="button" className={`card-surface sd-card${alert ? ' is-alert' : ''}`} onClick={onOpen}>
+            <span className="sd-card__top">
+                <span className="sd-card__title">{stat.title}</span>
+                <Ring percent={stat.donePercent} />
+            </span>
+            <span className="sd-card__sub">{`${stat.done} of ${stat.total} ${stat.total === 1 ? t.item : t.items} done`}</span>
+            <span className="sd-bar" aria-hidden="true">
+                <i style={{ width: `${seg(stat.done)}%`, background: DONE }} />
+                <i style={{ width: `${seg(stat.active)}%`, background: ACTIVE }} />
+                <i style={{ width: `${seg(stat.stuck)}%`, background: STUCK }} />
+                <i style={{ width: `${seg(stat.notStarted)}%`, background: IDLE }} />
+            </span>
+            <span className="sd-card__foot">
+                <span className="sd-avatars" aria-hidden="true">
+                    {shown.map(p => <b key={p.id} title={p.name} style={{ background: avatarColor(p.id) }}>{initialsOf(p.name)}</b>)}
+                    {more > 0 && <b className="sd-avatars__more">{`+${more}`}</b>}
+                </span>
+                {stat.stuck > 0
+                    ? <span className="sd-tag sd-tag--stuck"><AlertTriangle size={12} />{`${stat.stuck} stuck`}</span>
+                    : <span className="sd-tag">{stat.total === 0 ? 'No tasks yet' : 'On track'}</span>}
+            </span>
+        </button>
+    );
+};
+
+export const SpacesDashboard = ({ boards, items, columns, memberNames, isLoading, timeline, activity, onOpenBoard }: {
+    boards: { id: string; title: string }[];
+    items: DashItem[];
+    columns: DashColumn[];
+    memberNames: Record<string, string>;
+    isLoading: boolean;
+    timeline: ReactNode;
+    activity: ReactNode;
+    onOpenBoard: (boardId: string) => void;
+}) => {
+    const t = useTerms();
+    const today = todayDay();
+    const { spaces, totals } = useMemo(
+        () => computeSpaceStats(boards, items, columns, id => memberNames[id] || 'Member', todayDay()),
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `today` only changes at midnight; the page re-renders then anyway
+        [boards, items, columns, memberNames, today]
+    );
+
+    // The Space that needs the most attention gets the dark card.
+    const alertId = useMemo(() => {
+        const worst = [...spaces].sort((a, b) => b.stuck - a.stuck)[0];
+        return worst && worst.stuck > 0 ? worst.boardId : null;
+    }, [spaces]);
+
+    const kpis = [
+        { key: 'total', icon: <ListChecks size={18} />, value: totals.total, label: `Total ${t.items}`, tone: 'ink' },
+        { key: 'done', icon: <CheckCircle2 size={18} />, value: `${totals.donePercent}%`, label: 'Done', tone: 'green' },
+        { key: 'stuck', icon: <AlertTriangle size={18} />, value: totals.stuck, label: 'Stuck', tone: 'red' },
+        { key: 'due', icon: <Clock3 size={18} />, value: totals.dueThisWeek, label: 'Due this week', tone: 'amber' },
+    ];
+
+    return (
+        <div className="sd"><div className="sd__grid">
+            <div className="sd__head">
+                <h2 className="sd__title">{`${t.Boards}`}</h2>
+                <span className="sd__count">{`${boards.length} ${boards.length === 1 ? t.board : t.boards}`}</span>
+            </div>
+
+            <div className="sd__kpis">
+                {kpis.map(k => (
+                    <div key={k.key} className="card-surface sd-kpi">
+                        <span className={`sd-kpi__icon sd-kpi__icon--${k.tone}`} aria-hidden="true">{k.icon}</span>
+                        <span className="sd-kpi__text">
+                            <span className="sd-kpi__value">{isLoading ? '–' : k.value}</span>
+                            <span className="sd-kpi__label">{k.label}</span>
+                        </span>
+                    </div>
+                ))}
+            </div>
+
+            <div className="sd__cards">
+                {boards.length === 0 ? (
+                    <div className="card-surface sd-empty">{`No ${t.boards} in this ${t.workspace} yet.`}</div>
+                ) : spaces.map(s => (
+                    <SpaceCard key={s.boardId} stat={s} alert={s.boardId === alertId} onOpen={() => onOpenBoard(s.boardId)} />
+                ))}
+            </div>
+
+            <div className="sd__timeline">{timeline}</div>
+
+            <aside className="card-surface sd__rail">
+                <h3 className="sd__rail-title">Activity</h3>
+                <div className="sd__rail-body">{activity}</div>
+            </aside>
+        </div></div>
+    );
+};

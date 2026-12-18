@@ -59,6 +59,15 @@ const tableChain = (table: string) => {
     const result = () => {
         const geminiAnswer = gemini.table(table);
         if (geminiAnswer) return { ...emptyResult, ...geminiAnswer };
+        // The workspace dashboard reads whole tables for its boards (snake_case rows).
+        if (q.op === 'select' && !q.filters.id && (table === 'columns' || table === 'items' || table === 'groups')) {
+            const rows = fx.boards.filter(b => b.isDataLoaded).flatMap((b): Record<string, unknown>[] => {
+                if (table === 'columns') return b.columns.map(c => ({ ...c, board_id: b.id, scope: 'item', is_archived: false }));
+                if (table === 'groups') return b.groups.map(g => ({ ...g, board_id: b.id, is_archived: false }));
+                return b.items.map(i => ({ id: i.id, title: i.title, board_id: b.id, group_id: i.groupId, values: i.values, is_hidden: false, parent_id: i.parentId ?? null, order: i.order }));
+            });
+            return { ...emptyResult, data: rows };
+        }
         const id = q.filters.id as string | undefined;
         if (table === 'items' && id) {
             if (q.op === 'select' && q.columns === 'updates') return { ...emptyResult, data: { updates: dbUpdatesOf(id) } };

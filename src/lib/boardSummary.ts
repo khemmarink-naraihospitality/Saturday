@@ -89,7 +89,7 @@ export const deadlineColumnsOf = (columns: Column[]): Column[] => {
     ];
 };
 
-const deadlineOf = (item: Item, columns: Column[]): number | null => {
+export const deadlineOf = (item: Pick<Item, 'values'>, columns: Column[]): number | null => {
     for (const col of columns) {
         const raw = item.values?.[col.id];
         let day: number | null;

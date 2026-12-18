@@ -65,6 +65,10 @@ const adminTables: Record<string, unknown[]> = {
     workspaces: fx.workspaces.map(w => ({ id: w.id, title: w.title, parent_id: w.parentId ?? null, is_archived: false })),
     boards: fx.boards.map(b => ({ id: b.id, title: b.title, workspace_id: b.workspaceId, is_private: !!b.is_private, is_archived: false })),
     api_keys: fx.apiKeyPreviewRows,
+    // The workspace dashboard reads whole tables for its boards (snake_case rows).
+    columns: fx.boards.filter(b => b.isDataLoaded).flatMap(b => b.columns.map(c => ({ ...c, board_id: b.id, scope: 'item', is_archived: false }))),
+    groups: fx.boards.filter(b => b.isDataLoaded).flatMap(b => b.groups.map(g => ({ id: g.id, title: g.title, color: g.color, order: g.order, board_id: b.id, is_archived: false }))),
+    items: fx.boards.filter(b => b.isDataLoaded).flatMap(b => b.items.map(i => ({ id: i.id, title: i.title, board_id: b.id, group_id: i.groupId, values: i.values, is_hidden: false, parent_id: i.parentId ?? null, order: i.order }))),
 };
 // ?page=admin: the signed-in profile reads as a super admin, as the console asks.
 const adminProfile = params.get('page') === 'admin'
@@ -103,9 +107,10 @@ useBoardStore.setState({
     workspaces: fx.workspaces,
     boards: fx.boards,
     notifications: fx.notifications,
-    activeWorkspaceId: 'ws-bt',
+    // ?page=dashboard opens the Space Folder's dashboard (Business Tech Dashboard).
+    activeWorkspaceId: params.get('page') === 'dashboard' ? 'ws-btd' : 'ws-bt',
     // ?page=admin opens the Admin Console (with ?tab=, e.g. api_keys).
-    activePage: params.get('page') === 'admin' ? 'admin' : 'home',
+    activePage: params.get('page') === 'admin' ? 'admin' : params.get('page') === 'dashboard' ? 'dashboard' : 'home',
     isLoading: false,
     isInitializing: false,
     userWorkspaceRoles: { 'ws-bt': 'owner', 'ws-btd': 'owner', 'ws-main': 'owner', 'ws-mkt': 'member', 'ws-fin': 'owner', 'ws-ops': 'member' },

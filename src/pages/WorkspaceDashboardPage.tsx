@@ -25,6 +25,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { supabase } from '../lib/supabase';
 import { useTerms } from '../lib/terms';
 import { WorkspaceTimeline } from '../components/dashboard/WorkspaceTimeline';
+import { SpacesDashboard } from '../components/dashboard/SpacesDashboard';
+import { useNewUi } from '../lib/brand';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { fetchAllRows } from '../lib/fetchAllRows';
 import { tintLabel } from '../lib/labelTint';
@@ -876,6 +878,8 @@ const parseStoredLayout = (raw: string | null): DashboardLayout => {
 
 export const WorkspaceDashboardPage = () => {
     const t = useTerms();
+    // NHG reads the Space Folder as its Spaces (SpacesDashboard); Saturday keeps the draggable widgets.
+    const newUi = useNewUi();
     const activeWorkspaceId = useBoardStore(state => state.activeWorkspaceId);
     const workspaces = useBoardStore(state => state.workspaces);
     const allBoards = useBoardStore(state => state.boards);
@@ -1847,13 +1851,42 @@ export const WorkspaceDashboardPage = () => {
         }
     };
 
+    const activityFeed = logsLoading ? (
+        <div className="sd__rail-empty">Loading activity…</div>
+    ) : recentLogs.length === 0 ? (
+        <div className="sd__rail-empty">{`No activity in this ${t.workspace} yet.`}</div>
+    ) : (
+        recentLogs.map(log => (
+            <ActivityLogItem
+                key={log.id}
+                log={log}
+                onClickTask={openTaskFromActivity}
+                boardName={boardTitleById.get(log.metadata?.board_id || log.target_id || '')}
+            />
+        ))
+    );
+
     return (
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', backgroundColor: 'hsl(var(--color-bg-base, #f8fafc))' }}>
             
             {/* No page heading here: the top bar already shows "{space folder} Dashboard",
                 so repeating it above the widgets only pushed them down. */}
 
-            {/* Content Scrollable Area with DnD Context */}
+            {newUi ? (
+                <div style={{ flex: 1, overflowY: 'auto', padding: isMobile ? '8px 12px calc(var(--m-tabbar-h, 66px) + 36px)' : '28px 32px 40px' }}>
+                    <SpacesDashboard
+                        boards={workspaceBoards}
+                        items={workspaceData.items}
+                        columns={workspaceData.columns}
+                        memberNames={workspaceMemberProfiles}
+                        isLoading={workspaceData.groups === null && workspaceBoards.length > 0}
+                        timeline={renderWidget('timeline')}
+                        activity={activityFeed}
+                        onOpenBoard={(boardId) => useBoardStore.getState().setActiveBoard(boardId)}
+                    />
+                </div>
+            ) : (
+            /* Content Scrollable Area with DnD Context */
             <DndContext 
                 sensors={isMobile ? noSensors : sensors}
                 collisionDetection={closestCenter}
@@ -1894,6 +1927,7 @@ export const WorkspaceDashboardPage = () => {
                     {/* Simplified overlay logic can be added here if needed */}
                 </DragOverlay>
             </DndContext>
+            )}
 
             <style>{`
                 @keyframes catSleep {

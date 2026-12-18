@@ -10,6 +10,7 @@
 @import './nhg_board.css';
 @import './formula.css';
 @import './ai_summary.css';
+@import './dashboard_spaces.css';
 
 @variant dark (&:where(.dark, .dark *));
 

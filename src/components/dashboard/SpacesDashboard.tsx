@@ -245,6 +245,7 @@ export const SpacesDashboard = ({ folderTitle, canRename, onRename, boards, item
                                     id={id}
                                     span={size?.span ?? (isTimeline ? TIMELINE_SPAN : isActivity ? ACTIVITY_SPAN : CARD_SPAN)}
                                     height={size?.height}
+                                    heightIsMin={!isTimeline && !isActivity}
                                     minSpan={MIN_SPAN[id] ?? 3}
                                     className={isTimeline ? 'sd-tile--timeline' : isActivity ? `sd-tile--activity${size?.height ? ' has-height' : ''}` : undefined}
                                     fixed={fixed}

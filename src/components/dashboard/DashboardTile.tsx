@@ -16,11 +16,13 @@ export const MIN_TILE_HEIGHT = 120;
 
 export interface TileSize { span: number; height?: number }
 
-export const DashboardTile = ({ id, span, height, minSpan, className, fixed, onResize, children }: {
+export const DashboardTile = ({ id, span, height, heightIsMin = false, minSpan, className, fixed, onResize, children }: {
     id: string;
     span: number;
     /** Pixels once the user has dragged the corner; undefined sizes to content. */
     height?: number;
+    /** A Space card: the height is a floor, never less than what the card holds (it can only be made taller). */
+    heightIsMin?: boolean;
     minSpan: number;
     className?: string;
     /** The phone: one column, nothing to drag or resize. */
@@ -38,7 +40,8 @@ export const DashboardTile = ({ id, span, height, minSpan, className, fixed, onR
         zIndex: isDragging ? 100 : 1,
         opacity: isDragging ? 0.8 : 1,
         gridColumn: `span ${span}`,
-        height: height ? `${height}px` : undefined,
+        // A card someone sized keeps that size (or what it holds, if more) instead of stretching to its row.
+        ...(height ? (heightIsMin ? { minHeight: `${height}px`, alignSelf: 'start' } : { height: `${height}px` }) : {}),
         touchAction: fixed ? undefined : 'none',
     };
 
@@ -65,7 +68,8 @@ export const DashboardTile = ({ id, span, height, minSpan, className, fixed, onR
             frame = requestAnimationFrame(() => {
                 frame = 0;
                 el.style.gridColumn = `span ${latest.span}`;
-                el.style.height = `${latest.height}px`;
+                if (heightIsMin) el.style.minHeight = `${latest.height}px`;
+                else el.style.height = `${latest.height}px`;
             });
         };
         const prevTransition = el.style.transition;

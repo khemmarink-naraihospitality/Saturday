@@ -27,8 +27,6 @@ import { useTerms } from '../lib/terms';
 import { WorkspaceTimeline } from '../components/dashboard/WorkspaceTimeline';
 import { SpacesDashboard, type TileLayout } from '../components/dashboard/SpacesDashboard';
 import { useNewUi } from '../lib/brand';
-import { useUserStore } from '../store/useUserStore';
-import { workspaceRole } from '../mobile/screens/data';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { fetchAllRows } from '../lib/fetchAllRows';
 import { tintLabel } from '../lib/labelTint';
@@ -904,9 +902,6 @@ export const WorkspaceDashboardPage = () => {
     const t = useTerms();
     // NHG reads the Space Folder as its Spaces (SpacesDashboard); Saturday keeps the draggable widgets.
     const newUi = useNewUi();
-    const currentUser = useUserStore(state => state.currentUser);
-    const userWorkspaceRoles = useBoardStore(state => state.userWorkspaceRoles);
-    const renameWorkspace = useBoardStore(state => state.renameWorkspace);
     const activeWorkspaceId = useBoardStore(state => state.activeWorkspaceId);
     const workspaces = useBoardStore(state => state.workspaces);
     const allBoards = useBoardStore(state => state.boards);
@@ -1902,15 +1897,10 @@ export const WorkspaceDashboardPage = () => {
                 so repeating it above the widgets only pushed them down. */}
 
             {newUi ? (
-                <div style={{ flex: 1, overflowY: 'auto', padding: isMobile ? '8px 12px calc(var(--m-tabbar-h, 66px) + 36px)' : '28px 32px 40px' }}>
+                // The folder's name and its rename sit in the top bar (DashboardTitle), on the line of
+                // "Saved", so the totals start right under it.
+                <div style={{ flex: 1, overflowY: 'auto', padding: isMobile ? '8px 12px calc(var(--m-tabbar-h, 66px) + 36px)' : '12px 32px 40px' }}>
                     <SpacesDashboard
-                        folderTitle={workspace.title}
-                        // Same rule as the phone's Rename: the folder's owner or an admin, or a system admin.
-                        canRename={(() => {
-                            const role = workspaceRole({ workspace, userId: currentUser?.id, userWorkspaceRoles, systemRole: currentUser?.system_role });
-                            return role === 'owner' || role === 'admin' || currentUser?.system_role === 'super_admin' || currentUser?.system_role === 'it_admin';
-                        })()}
-                        onRename={(next) => renameWorkspace(workspace.id, next)}
                         boards={workspaceBoards}
                         items={workspaceData.items}
                         columns={workspaceData.columns}

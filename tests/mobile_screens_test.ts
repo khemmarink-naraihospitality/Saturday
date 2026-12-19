@@ -5,7 +5,7 @@
  * Run with:  npx tsx tests/mobile_screens_test.ts
  */
 import {
-    workspacePath, workspaceFamily, mergeRecents, pagesOf, canCreateBoardIn, canInviteTo, workspaceRole, orderedWorkspaceTree
+    workspacePath, workspaceFamily, mergeRecents, pagesOf, canCreateBoardIn, canInviteTo, canRenameWorkspace, workspaceRole, orderedWorkspaceTree
 } from '../src/mobile/screens/data';
 import type { Board, Workspace } from '../src/types';
 
@@ -70,6 +70,11 @@ check('member cannot invite', !canInviteTo({ ...base, workspace: workspaces[0], 
 check('admin can invite', canInviteTo({ ...base, workspace: workspaces[1], userId: 'me' }));
 check('owner can invite', canInviteTo({ ...base, workspace: ws('x', 'X', { owner_id: 'me' }), userId: 'me' }));
 check('no workspace, no rights', !canCreateBoardIn({ ...base, workspace: undefined, userId: 'me', systemRole: 'super_admin' }));
+check('member cannot rename a folder', !canRenameWorkspace({ ...base, workspace: workspaces[0], userId: 'me' }));
+check('admin can rename a folder', canRenameWorkspace({ ...base, workspace: workspaces[1], userId: 'me' }));
+check('owner can rename a folder', canRenameWorkspace({ ...base, workspace: ws('x', 'X', { owner_id: 'me' }), userId: 'me' }));
+check('system admin can rename any folder', canRenameWorkspace({ ...base, workspace: workspaces[3], userId: 'me', systemRole: 'super_admin' }));
+check('no folder, nothing to rename', !canRenameWorkspace({ ...base, workspace: undefined, userId: 'me', systemRole: 'super_admin' }));
 
 // orderedWorkspaceTree
 // Marketing and the orphan share order 0 (then by title); Business Tech is order 1.

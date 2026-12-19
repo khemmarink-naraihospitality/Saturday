@@ -124,6 +124,14 @@ export const canCreateBoardIn = (input: WorkspaceRoleInput): boolean => {
     return role === 'owner' || role === 'admin' || role === 'member';
 };
 
+/** Who may rename a Space Folder (the phone's Rename, the NHG dashboard's title): its owner or an admin, or a system admin. */
+export const canRenameWorkspace = (input: WorkspaceRoleInput): boolean => {
+    if (!input.workspace) return false;
+    if (isSystemAdmin(input.systemRole)) return true;
+    const role = workspaceRole(input);
+    return role === 'owner' || role === 'admin';
+};
+
 /** Same rule as ShareWorkspaceModal's invite form: the owner or an admin. */
 export const canInviteTo = (input: WorkspaceRoleInput): boolean => {
     if (!input.workspace) return false;

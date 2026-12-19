@@ -1,4 +1,5 @@
 import { GlobalTopActions } from './GlobalTopActions';
+import { DashboardTitle } from '../dashboard/DashboardTitle';
 import { useBoardStore } from '../../store/useBoardStore';
 import { productName, useNewUi } from '../../lib/brand';
 
@@ -30,10 +31,12 @@ export const TopBar = () => {
             flexShrink: 0,
             zIndex: 50 // Ensure above table sticky headers if any conflict
         }}>
-            {/* Left side: Title (only for dashboard or home) */}
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-                {/* NHG's dashboard carries "{folder} Dashboard" as its own title (SpacesDashboard),
-                    so the breadcrumb here would only say it twice (user request 18-Dec-2026). */}
+            {/* Left side: Title (only for dashboard or home). minWidth 0 lets a long folder name end in "…"
+                instead of pushing the actions out. */}
+            <div style={{ display: 'flex', alignItems: 'center', flex: '1 1 auto', minWidth: 0 }}>
+                {/* NHG's dashboard is titled here, on the line of "Saved": "{folder} Dashboard", renamed in place
+                    by its owners and admins (user requests 18-19-Dec-2026). Keyed so switching folders starts clean. */}
+                {newUi && activePage === 'dashboard' && <DashboardTitle key={activeWorkspaceId} />}
                 {(activePage === 'home' || (activePage === 'dashboard' && !newUi)) && (
                     <h1 className="top-bar__title" style={{ 
                         fontSize: '18px', 

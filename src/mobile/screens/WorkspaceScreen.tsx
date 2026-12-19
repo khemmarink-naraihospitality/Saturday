@@ -8,7 +8,7 @@ import { AvatarStack, Avatar, BottomSheet, Card, DashboardGlyph, IconButton, Pri
 import { backToHome, openBoard, openDashboard } from '../nav/navigation';
 import { afterSheetClose } from '../nav/history';
 import { ActionRow, BoardRow } from './parts';
-import { canCreateBoardIn, liveBoards, recordWorkspaceVisit, workspaceFamily, workspaceRole } from './data';
+import { canCreateBoardIn, canRenameWorkspace, liveBoards, recordWorkspaceVisit, workspaceFamily } from './data';
 import { CreateSheet } from './homeSheets';
 
 import { useTerms } from '../../lib/terms';
@@ -70,8 +70,7 @@ export const WorkspaceScreen = () => {
 
     const roleInput = { workspace, userId: user?.id, userWorkspaceRoles, systemRole: user?.system_role };
     const canAddBoard = canCreateBoardIn(roleInput);
-    const role = workspaceRole(roleInput);
-    const canRename = role === 'owner' || role === 'admin' || user?.system_role === 'super_admin' || user?.system_role === 'it_admin';
+    const canRename = canRenameWorkspace(roleInput);
 
     if (!workspace) {
         return (
